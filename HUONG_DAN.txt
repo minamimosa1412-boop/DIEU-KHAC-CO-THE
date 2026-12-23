@@ -1,0 +1,39 @@
+CÀI APP ĐIÊU KHẮC BẢN THÂN (làm trên máy tính, một lần)
+
+TRƯỚC HẾT: mở bản game đang chơi, bấm "Chép ký ức ra sổ" để giữ file lưu.
+
+BƯỚC 1. Tạo dự án Firebase
+ - Vào https://console.firebase.google.com , đăng nhập Google, Create project (gói miễn phí Spark).
+ - Authentication > Get started > Sign-in method > bật Email/Password.
+ - Firestore Database > Create database > Production mode.
+ - Thẻ Rules, thay toàn bộ bằng đoạn sau rồi bấm Publish:
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+
+BƯỚC 2. Lấy cấu hình
+ - Project settings (bánh răng) > Your apps > biểu tượng </> > đặt tên > Register.
+ - Chép apiKey, authDomain, projectId, appId vào file firebase-config.js (mở bằng Notepad), rồi lưu.
+
+BƯỚC 3. Đưa lên GitHub Pages
+ - Tạo tài khoản https://github.com , New repository (chọn Public).
+ - "uploading an existing file": kéo TẤT CẢ file trong thư mục này vào, Commit.
+ - Settings > Pages > Branch: main, thư mục / (root) > Save. Chờ vài phút sẽ có địa chỉ https://TÊN.github.io/KHO/
+ - Quay lại Firebase: Authentication > Settings > Authorized domains > thêm TÊN.github.io
+
+BƯỚC 4. Cài ra màn hình
+ - Máy tính (Chrome/Edge): mở địa chỉ, bấm biểu tượng cài đặt trên thanh địa chỉ.
+ - Android (Chrome): menu ⋮ > Thêm vào màn hình chính / Cài đặt ứng dụng.
+ - iPhone (Safari): nút Chia sẻ > Thêm vào MH chính.
+
+BƯỚC 5. Chuyển tiến trình
+ - Mở app, Tạo tài khoản, rồi "Đọc ký ức từ sổ" và chọn file lưu.
+ - Chờ hiện "Đã đồng bộ ✓". Trên điện thoại chỉ cần đăng nhập cùng tài khoản.
+
+LƯU Ý: tránh chơi cùng lúc trên hai máy. Muốn đồng bộ cần có mạng.
