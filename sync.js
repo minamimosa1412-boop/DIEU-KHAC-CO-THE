@@ -11,19 +11,20 @@ function push(){const v=localStorage.getItem(K);if(!ref||!ready||!v)return;const
  ref.set({data:v,at}).then(()=>{put(M,JSON.stringify({uid:u,at,h:hash(v)}));say("Đã đồng bộ ✓")}).catch(e=>say("Chưa lưu được: "+e.code))}
 Storage.prototype.setItem=function(k,v){if(frozen&&k===K)return;raw.call(this,k,v);if(k===K){clearTimeout(timer);timer=setTimeout(push,1500)}};
 function pull(r,u){frozen=true;put(K,r.data);put(M,JSON.stringify({uid:u,at:r.at,h:hash(r.data)}));location.reload()}
-function listen(u){ref=firebase.firestore().doc("users/"+u+"/save/main");
+function listen(u){const slow=setTimeout(()=>{if(!ready&&!frozen)say("Chưa tới được máy chủ sau 20 giây. Thử đổi Wi-Fi/4G rồi mở lại.")},20000);
+ ref=firebase.firestore().doc("users/"+u+"/save/main");
  ref.onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata.hasPendingWrites||s.metadata.fromCache||frozen)return;
-  const r=s.data(),m=meta(),local=first?start:localStorage.getItem(K);first=false;
+  clearTimeout(slow);const r=s.data(),m=meta(),local=first?start:localStorage.getItem(K);first=false;
   if(r&&!(m.uid===u&&m.at===r.at)){
    const dirty=local&&(m.uid!==u||m.h!==hash(local));
    if(dirty&&local!==r.data&&!confirm("Máy này và tài khoản có hai tiến trình khác nhau.\nOK: lấy bản trên tài khoản.\nHủy: giữ bản trên máy này và ghi đè tài khoản.")){ready=true;push();return}
    return pull(r,u)}
-  ready=true;say("Đã đồng bộ ✓");push()},e=>say("Lỗi đồng bộ: "+e.code))}
+  ready=true;say("Đã đồng bộ ✓");push()},e=>{clearTimeout(slow);say("Lỗi đồng bộ: "+e.code)})}
 addEventListener("DOMContentLoaded",()=>{
  bar=document.createElement("div");bar.style.cssText="position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:99999;background:#14241c;color:#e8eee9;border:1px solid #5a7a62;border-radius:12px;padding:8px 10px;font:13px sans-serif;display:flex;gap:8px;align-items:center;max-width:92vw;flex-wrap:wrap";
  document.body.append(bar);
  if(!cfg.apiKey||!window.firebase){bar.innerHTML="<span>Chưa bật đồng bộ (thiếu cấu hình hoặc mạng)</span>";return}
- firebase.initializeApp(cfg);const auth=firebase.auth();
+ firebase.initializeApp(cfg);firebase.firestore().settings({experimentalForceLongPolling:true,merge:true});const auth=firebase.auth();
  auth.onAuthStateChanged(user=>{
   if(user){bar.innerHTML='<span>Đang đồng bộ…</span><button>Thoát</button>';bar.querySelector("button").onclick=()=>auth.signOut().then(()=>location.reload());listen(user.uid);return}
   bar.innerHTML='<span>Đăng nhập để đồng bộ</span><input type="email" placeholder="Email"><input type="password" placeholder="Mật khẩu (từ 6 ký tự)"><button>Đăng nhập</button><button>Tạo tài khoản</button>';
