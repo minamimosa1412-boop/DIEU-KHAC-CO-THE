@@ -22,11 +22,11 @@ function listen(u){const slow=setTimeout(()=>{if(!ready&&!frozen)say("Chưa tớ
   ready=true;say("Đã đồng bộ ✓");push()},e=>{clearTimeout(slow);say("Lỗi đồng bộ: "+e.code)})}
 addEventListener("DOMContentLoaded",()=>{
  bar=document.createElement("div");bar.style.cssText="position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:99999;background:#14241c;color:#e8eee9;border:1px solid #5a7a62;border-radius:12px;padding:8px 10px;font:13px sans-serif;display:flex;gap:8px;align-items:center;max-width:92vw;flex-wrap:wrap";
- document.body.append(bar);
+ bar.innerHTML="<span>Đang kết nối…</span>";document.body.append(bar);
  if(!cfg.apiKey||!window.firebase){bar.innerHTML="<span>Chưa bật đồng bộ (thiếu cấu hình hoặc mạng)</span>";return}
- firebase.initializeApp(cfg);firebase.firestore().settings({experimentalForceLongPolling:true,merge:true});const auth=firebase.auth();
+ firebase.initializeApp(cfg);const auth=firebase.auth();
  auth.onAuthStateChanged(user=>{
-  if(user){bar.innerHTML='<span>Đang đồng bộ…</span><button>Thoát</button>';bar.querySelector("button").onclick=()=>auth.signOut().then(()=>location.reload());listen(user.uid);return}
+  if(user){bar.innerHTML='<span>Đang đồng bộ…</span><small></small><button>Đổi tài khoản</button>';bar.querySelector("small").textContent=user.email;bar.querySelector("button").onclick=()=>auth.signOut().then(()=>location.reload());listen(user.uid);return}
   bar.innerHTML='<span>Đăng nhập để đồng bộ</span><input type="email" placeholder="Email"><input type="password" placeholder="Mật khẩu (từ 6 ký tự)"><button>Đăng nhập</button><button>Tạo tài khoản</button>';
   const [i,p]=bar.querySelectorAll("input"),[a,b]=bar.querySelectorAll("button");
   const go=f=>auth[f](i.value.trim(),p.value).catch(e=>say("Không được: "+e.code));
