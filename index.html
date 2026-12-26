@@ -585,14 +585,14 @@ function finSummary(){
  const liquid=st.f.qk+st.f.oh;
  const rooms=[
   {e:"🌾",n:"Kho thóc",s:"Phòng khi hoạn nạn",v:st.f.qk},
-  {e:"🫙",n:"Hũ hạt giống",s:"Dành dụm hằng ngày",v:st.f.oh},
+  {e:"🍊",n:"Kho trái cây",s:"Dành dụm hằng ngày",v:st.f.oh},
   {e:"💎",n:"Hầm linh thạch",s:"Của để dành lâu dài",v:st.f.vang},
   {e:"🧭",n:"Ngăn mục tiêu",s:"Cho chuyến đi sắp tới",v:st.f.mt}
  ];
+ window.ANT_V=rooms.map(x=>x.v);
  const max=Math.max(1,...rooms.map(x=>x.v));
  const g=document.getElementById("granary");
  g.innerHTML=`<div class="vault-total"><div><div class="sub">ĐÃ CẤT TRONG CÁC NGĂN</div><strong>${vnd(total)} đ</strong></div><div style="text-align:right"><div class="sub">Lấy ra ngay được</div><b>${vnd(liquid)} đ</b></div></div>
- <div class="burrow"><div class="burrow-title">✦ HẦM NGẦM CỦA BẠN ✦</div><div class="chambers">${rooms.map(x=>`<div class="chamber"><div class="emoji">${x.e}</div><b>${x.n}</b><small>${x.s}</small><strong>${vnd(x.v)} đ</strong><div class="vault-progress"><span style="width:${Math.max(0,Math.min(100,x.v/max*100))}%"></span></div></div>`).join("")}</div></div>
 `;
  const gh=document.getElementById("gardenHost"),gs=g.querySelector(".herb-garden");if(gh&&gs){gh.innerHTML="";gh.appendChild(gs)}
  const eoS=series("eo"),kgS=series("kg"),ch=s=>s.length<2?"chưa đủ lần đo":s[0][1]+" → "+s[s.length-1][1]+" ("+((s[s.length-1][1]-s[0][1])>0?"+":"")+(s[s.length-1][1]-s[0][1]).toFixed(1)+")";
@@ -953,6 +953,51 @@ card.id="avaCard";const home=document.createComment("avatar");card.before(home);
 function place(){const on=["habits","quest","home","body","skills"].includes(location.hash.slice(1));
  host.classList.toggle("ava",on);if(on)document.getElementById("backbar").after(card);else home.after(card)}
 addEventListener("hashchange",place);place();
+})();
+</script>
+<script>
+(function(){
+const g=document.getElementById("granary");if(!g)return;
+const cv=document.createElement("canvas");cv.width=1672;cv.height=941;cv.style.cssText="display:block;width:100%;border-radius:18px;margin-top:12px";g.after(cv);
+const c=cv.getContext("2d"),load=n=>{const i=new Image();i.src=n;return i},bg=load("nest.jpg");
+const META={"gem": [[49, 80]], "fruit": [[97, 89], [81, 71], [107, 72], [56, 96], [60, 61]], "herb": [[84, 87], [105, 95], [81, 82], [81, 75]], "rice": [[194, 94]]};
+const IMG={};for(const k in META)IMG[k]=META[k].map((_,i)=>load(k+i+".png"));
+const R=n=>{const x=Math.sin(n*91.7)*43758.5;return x-Math.floor(x)};
+// mỗi phòng: các hàng [đáy y, x đầu, x cuối, số chỗ]; hàng trước lấp trước, trong hàng theo thứ tự xáo trộn
+const slots=rows=>rows.flatMap(([y,a,b,n],r)=>[...Array(n).keys()].sort((i,j)=>R(i+r*31)-R(j+r*31)).map(i=>[a+(b-a)*i/(n-1)+(R(i*7+r)-.5)*10,y+(R(i+r*13)-.5)*8,r]));
+const ROOM={gem:{h:56,at:slots([[474,520,872,9],[432,540,850,8],[392,562,830,7]])},
+ fruit:{h:62,at:slots([[490,1275,1570,5],[450,1300,1548,4],[410,1325,1522,3]])},
+ herb:{h:72,at:slots([[760,900,1230,6],[708,940,1190,4]])}};
+function fill(k,n,T){const{h,at}=ROOM[k];
+ at.slice(0,n).map((p,i)=>({p,i})).sort((a,b)=>b.p[2]-a.p[2]||a.p[1]-b.p[1]).forEach(({p,i})=>{
+  const t=i%META[k].length,im=IMG[k][t],[w0,h0]=META[k][t],f=Math.max(0,Math.min(1,(T-i*.07)/.4));
+  if(!f||!im.complete||!im.naturalWidth)return;const hh=k==="gem"?h*(.85+R(i+4)*.3):k==="fruit"&&t===3?h*1.4:h,w=w0*hh/h0;
+  c.drawImage(im,p[0]-w/2,p[1]-hh-(1-f*f)*50,w,hh)})}
+// đống thóc lớn dần đều theo tiền
+function rice(a,T){const im=IMG.rice[0],[w0,h0]=META.rice[0];if(!(a>0)||!im.complete||!im.naturalWidth)return;
+ const k=(.28+.85*Math.sqrt(Math.min(1,a/GOAL.thoc)))*Math.min(1,T/.6),w=w0*k,h=h0*k;c.drawImage(im,1508-w/2,718-h,w,h)}
+let sig="",t0=0;
+function label(s,x,y,size){c.font="700 "+size+"px 'Be Vietnam Pro',system-ui,sans-serif";c.textAlign="center";c.lineJoin="round";c.lineWidth=7;c.strokeStyle="#2b1509";c.strokeText(s,x,y);c.fillStyle="#ffd66b";c.fillText(s,x,y)}
+// mục tiêu từng kho, cộng lại 1 tỷ. Mức 1: vừa có tiền; mức 2-5: đạt 10%, 25%, 50%, 100%
+const GOAL={thach:7e8,traicay:2e8,thoc:1e8};
+const level=(a,g)=>a>0?1+[.1,.25,.5,1].filter(p=>a>=g*p).length:0;
+function draw(now){
+ requestAnimationFrame(draw);
+ if(!cv.offsetParent){sig="";return}
+ if(!bg.complete)return;
+ const m=window.ANT_V||[],herb=(typeof state!=="undefined"&&+state.linhqua)||0,v=[m[2]||0,m[1]||0,herb,m[0]||0];
+ const s=v.join();if(s!==sig){sig=s;t0=now}
+ const T=(now-t0)/1000,count=(k,a,g)=>a>0?Math.max(1,Math.floor(Math.min(1,a/g)*ROOM[k].at.length)):0;
+ c.drawImage(bg,0,0,1672,941);
+ fill("gem",count("gem",v[0],GOAL.thach),T);
+ fill("fruit",count("fruit",v[1],GOAL.traicay),T);
+ fill("herb",Math.min(herb,ROOM.herb.at.length),T);
+ rice(v[3],T);
+ const big=cv.clientWidth<600?1.5:1,d=a=>a.toLocaleString("vi-VN")+" đ";
+ label(d(v[0]),700,256,25*big);label(d(v[1]),1425,258,25*big);
+ label(herb?herb+" linh thảo":"Chờ thu hoạch",1057,560,25*big);label(d(v[3]),1482,522,25*big);
+}
+requestAnimationFrame(draw);
 })();
 </script>
 </body></html>
