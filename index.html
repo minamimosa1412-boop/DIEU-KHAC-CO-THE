@@ -211,6 +211,8 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
    <h2>🧘 Trạng thái cơ thể</h2>
    <div class="sub" style="margin-bottom:12px">Cơ thể bạn là dấu vết của ba mươi ngày vừa qua.</div>
    <div class="bars" id="bodybars"></div>
+   <h3>Số đo cuối tháng</h3><div class="form" id="metform"></div>
+   <div id="finsum"></div>
   </section>
   <section class="card" data-page="skills">
    <h2>🔮 Căn cơ tu luyện</h2>
@@ -248,13 +250,6 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
  <h2>📈 Một năm đã qua</h2>
  <div class="actions" style="margin-bottom:10px"><button class="btn" id="prevYear">‹ Năm trước</button><b id="yearLabel"></b><button class="btn" id="nextYear">Năm sau ›</button></div>
  <div class="tablewrap" id="yearstats"></div>
-</section>
-<section class="card" id="panel-money" data-page="money">
- <h2>💰 Sổ thu chi &amp; số đo cơ thể</h2>
- <p class="muted small" id="finmonth"></p>
- <h3>Mùa thu hoạch và cất kho (VNĐ)</h3><div class="form" id="moneyform"></div>
- <h3>Số đo cuối tháng</h3><div class="form" id="metform"></div>
- <div id="finsum"></div>
 </section>
 <section class="card" id="panel-save" data-page="save">
  <h2>💾 Ký ức hành trình</h2>
@@ -577,7 +572,7 @@ function waistK(){const s=series("eo");return s.length<2?1:clamp(s[s.length-1][1
 function finStats(){const ms=Object.keys(state.money).sort().filter(k=>k<=mk()),sum=f=>ms.reduce((a,k)=>a+(state.money[k][f]||0),0);
  const burns=ms.map(k=>state.money[k].chi||0).filter(x=>x>0),burn=burns.length?burns.reduce((a,b)=>a+b,0)/burns.length/30:0;
  const f={qk:sum("qk"),oh:sum("oh"),dt:sum("dt"),vang:sum("vang"),mt:sum("mt")},stock=f.qk+f.oh;
- return{f,stock,burn,days:burn?stock/burn:null}}
+ if(state.tokien){f.qk=state.tokien.thoc;f.oh=state.tokien.traicay;f.vang=state.tokien.thach;f.mt=state.tokien.thao||0}return{f,stock:f.qk+f.oh,burn,days:burn?(f.qk+f.oh)/burn:null}}
 const tier=d=>d===null?"Hãy ghi lượng bạn đã dùng trong tháng":d<7?"Đói kém":d<30?"Đủ qua tháng":d<90?"Vững vàng":"Dư dả";
 function finSummary(){
  const st=finStats(),m=state.money[mk()]||{},thu=m.thu||0,chi=m.chi||0;
@@ -596,7 +591,7 @@ function finSummary(){
 `;
  const gh=document.getElementById("gardenHost"),gs=g.querySelector(".herb-garden");if(gh&&gs){gh.innerHTML="";gh.appendChild(gs)}
  const eoS=series("eo"),kgS=series("kg"),ch=s=>s.length<2?"chưa đủ lần đo":s[0][1]+" → "+s[s.length-1][1]+" ("+((s[s.length-1][1]-s[0][1])>0?"+":"")+(s[s.length-1][1]-s[0][1]).toFixed(1)+")";
- document.getElementById("finsum").innerHTML=`<div class="note">Mỗi ngăn trong hầm chứa đúng số bạn đã cất vào. Vòng eo: ${ch(eoS)}. Cân nặng: ${ch(kgS)}. Dáng người bạn đổi theo chiều cao, cân nặng, mỡ cơ thể và các vòng đo của bạn.</div>`+bodyPanelHTML()
+ document.getElementById("finsum").innerHTML=`<div class="note">Vòng eo: ${ch(eoS)}. Cân nặng: ${ch(kgS)}. Dáng người bạn đổi theo chiều cao, cân nặng, mỡ cơ thể và các vòng đo của bạn.</div>`+bodyPanelHTML()
 }
 
 
@@ -631,10 +626,10 @@ function finSummary(){
 
 
 
-function renderFinance(){document.getElementById("finmonth").textContent="Sổ của tháng "+mk().slice(5)+"/"+mk().slice(0,4)+". Lật sang trang nhật ký ngày khác để mở tháng khác.";
+function renderFinance(){
  const inp=(store,f,l)=>{const v=(state[store][mk()]||{})[f],M=store==="money";return `<label>${l}<input ${M?'type="text" inputmode="numeric" autocomplete="off"':'type="number" inputmode="decimal" step="any"'} value="${v===undefined||v===null?"":(M?vnd(v):v)}" oninput="${M?'fmtInput(this);':''}setVal('${store}','${f}',this.value)"></label>`};
  const a=document.activeElement;if(a&&a.closest&&a.closest(".form"))return finSummary();
- document.getElementById("moneyform").innerHTML=FIELDS.map(x=>inp("money",x[0],x[1])).join("");document.getElementById("metform").innerHTML=heightInp()+MET.map(x=>inp("metrics",x[0],x[1])).join("");finSummary();}
+ document.getElementById("metform").innerHTML=heightInp()+MET.map(x=>inp("metrics",x[0],x[1])).join("");finSummary();}
 document.getElementById("xlsfile").onchange=e=>{const f=e.target.files[0];if(!f)return;const out=document.getElementById("importmsg");
  if(!window.XLSX){out.textContent="Chưa mở được sổ kế hoạch lúc này. Hãy kiểm tra mạng rồi thử lại.";return}
  const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:"array"});
@@ -721,7 +716,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 render();
 document.addEventListener("pointermove",e=>{const v=document.querySelector(".hero svg");if(!v)return;const r=v.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/innerWidth,y=(e.clientY-r.top-r.height/2)/innerHeight;v.style.transition="transform .15s";v.style.transform="perspective(700px) rotateY("+(x*14).toFixed(1)+"deg) rotateX("+(-y*8).toFixed(1)+"deg)"});
 (function(){
- const MENU=[["habits","📜","Việc hôm nay","Thói quen mỗi ngày"],["pet","🐾","Thú cưng","Bạn đồng hành"],["bag","🎒","Hành trang","Kho mỹ phẩm"],["burrow","🐜","Tổ kiến","Hầm dự trữ tiền"],["skills","🔮","Căn cơ tu luyện","Sách đã đọc"],["body","🧘","Trạng thái cơ thể","Ba mươi ngày qua"],["home","🏠","Tổ ấm","Việc nhà"],["library","📚","Tàng Kinh Các","Sách của bạn"],["journey","🗺️","Chặng đường","Mười cảnh giới của thế giới"],["month","📅","Tháng qua","Ba mươi ngày"],["year","📈","Năm qua","Bảng cả năm"],["money","💰","Sổ thu chi & số đo","Tiền và cơ thể"],["save","💾","Ký ức","Sao lưu dữ liệu"]];
+ const MENU=[["habits","📜","Việc hôm nay","Thói quen mỗi ngày"],["pet","🐾","Thú cưng","Bạn đồng hành"],["bag","🎒","Hành trang","Kho mỹ phẩm"],["burrow","🐜","Tổ kiến","Hầm dự trữ tiền"],["skills","🔮","Căn cơ tu luyện","Sách đã đọc"],["body","🧘","Trạng thái cơ thể","Ba mươi ngày qua"],["home","🏠","Tổ ấm","Việc nhà"],["library","📚","Tàng Kinh Các","Sách của bạn"],["journey","🗺️","Chặng đường","Mười cảnh giới của thế giới"],["month","📅","Tháng qua","Ba mươi ngày"],["year","📈","Năm qua","Bảng cả năm"],["save","💾","Ký ức","Sao lưu dữ liệu"]];
  const lay=document.querySelector(".layout"),st=lay.querySelectorAll(".stack"),host=document.createElement("div"),title={};
  host.id="pages";host.innerHTML='<div id="backbar"><button class="btn" id="backbtn">← Trang chính</button><b id="pgtitle"></b></div>';lay.after(host);
  document.querySelectorAll("[data-page]").forEach(el=>{el.classList.add("pg");host.appendChild(el)});
@@ -979,25 +974,61 @@ function rice(a,T){const im=IMG.rice[0],[w0,h0]=META.rice[0];if(!(a>0)||!im.comp
 let sig="",t0=0;
 function label(s,x,y,size){c.font="700 "+size+"px 'Be Vietnam Pro',system-ui,sans-serif";c.textAlign="center";c.lineJoin="round";c.lineWidth=7;c.strokeStyle="#2b1509";c.strokeText(s,x,y);c.fillStyle="#ffd66b";c.fillText(s,x,y)}
 // mục tiêu từng kho, cộng lại 1 tỷ. Mức 1: vừa có tiền; mức 2-5: đạt 10%, 25%, 50%, 100%
-const GOAL={thach:7e8,traicay:2e8,thoc:1e8};
+const GOAL={thach:7e8,traicay:2e8,thoc:1e8,thao:1e8};
 const level=(a,g)=>a>0?1+[.1,.25,.5,1].filter(p=>a>=g*p).length:0;
 function draw(now){
  requestAnimationFrame(draw);
  if(!cv.offsetParent){sig="";return}
  if(!bg.complete)return;
- const m=window.ANT_V||[],herb=(typeof state!=="undefined"&&+state.linhqua)||0,v=[m[2]||0,m[1]||0,herb,m[0]||0];
+ const m=window.ANT_V||[],v=[m[2]||0,m[1]||0,m[3]||0,m[0]||0];
  const s=v.join();if(s!==sig){sig=s;t0=now}
  const T=(now-t0)/1000,count=(k,a,g)=>a>0?Math.max(1,Math.floor(Math.min(1,a/g)*ROOM[k].at.length)):0;
  c.drawImage(bg,0,0,1672,941);
  fill("gem",count("gem",v[0],GOAL.thach),T);
  fill("fruit",count("fruit",v[1],GOAL.traicay),T);
- fill("herb",Math.min(herb,ROOM.herb.at.length),T);
+ fill("herb",count("herb",v[2],GOAL.thao),T);
  rice(v[3],T);
  const big=cv.clientWidth<600?1.5:1,d=a=>a.toLocaleString("vi-VN")+" đ";
  label(d(v[0]),700,256,25*big);label(d(v[1]),1425,258,25*big);
- label(herb?herb+" linh thảo":"Chờ thu hoạch",1057,560,25*big);label(d(v[3]),1482,522,25*big);
+ label(d(v[2]),1057,560,25*big);label(d(v[3]),1482,522,25*big);
 }
 requestAnimationFrame(draw);
+})();
+</script>
+<script>
+(function(){
+const g=document.getElementById("granary");if(!g)return;
+const KHO=[["thach","💎","Kho linh thạch"],["traicay","🍎","Kho trái cây"],["thao","🌿","Kho linh thảo"],["thoc","🌾","Kho thóc"]];
+const box=document.createElement("div");box.id="khobox";g.parentElement.appendChild(box);g.style.display="none";const sub=g.parentElement.querySelector(".sub");if(sub)sub.style.display="none";
+box.innerHTML=`<style>#khobox{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}#khobox .ic{min-height:58px;font-size:16px;font-weight:700;background:#242424;color:#fff;border:0;border-radius:16px}#khobox .ic[aria-expanded=true]{outline:2px solid var(--gold)}#kpanel{background:#fff;color:#111;border:1px solid #111;min-width:0}#kpanel[hidden]{display:none}#kpanel h4{margin:0;padding:9px 4px;border-bottom:1px solid #111;text-align:center;font-weight:400;text-transform:uppercase}#krows{max-height:444px;overflow-y:auto}#kpanel .row{border-bottom:1px solid #111;height:37px;display:flex;align-items:center;justify-content:center}#kpanel input{width:100%;height:100%;border:0;border-radius:0;background:#fff;color:#111;text-align:center;font-size:17px;padding:0}#kpanel input:focus{background:#fffde7}#ksum{font-weight:700;background:#dcedc8}#kmsg{text-align:center;font-size:13px;color:#b00020}</style>
+${KHO.map(([k,e,t],i)=>`<button type="button" class="ic" data-k="${k}" aria-expanded="false" style="grid-row:${i<2?1:3};grid-column:${i%2+1}">${e} ${t}</button>`).join("")}
+<div id="kpanel" hidden></div>`;
+const panel=box.querySelector("#kpanel"),$=id=>panel.querySelector("#"+id);
+let cur="";
+const data=()=>{if(!state.tokien){const f=finStats().f;state.tokien={thoc:f.qk,traicay:f.oh,thach:f.vang+f.mt,thao:0,log:[]}}state.tokien.thao=state.tokien.thao||0;return state.tokien};
+const bal=k=>state.tokien?state.tokien[k]||0:(f=>({thoc:f.qk,traicay:f.oh,thach:f.vang+f.mt,thao:0})[k])(finStats().f);
+const list=k=>((state.tokien&&state.tokien.log)||[]).filter(e=>e.k===k);
+const parse=t=>(t.trim()[0]==="-"?-1:1)*Number(t.replace(/\D/g,""));
+const row=(label,val,id)=>`<div class="row"><span>${label}</span><input inputmode="numeric" autocomplete="off" aria-label="Số tiền ${label}" data-id="${id}" value="${val}" placeholder="${id?"":"Nhập số tiền"}"></div>`;
+function render(){
+ box.querySelectorAll(".ic").forEach(b=>b.setAttribute("aria-expanded",b.dataset.k===cur));
+ panel.hidden=!cur;if(!cur){panel.innerHTML="";return}
+ const i=KHO.findIndex(x=>x[0]===cur),L=list(cur),start=bal(cur)-L.reduce((a,e)=>a+e.a,0);
+ // bảng nằm ngay dưới nút đang chọn
+ panel.style.gridRow=i<2?2:4;panel.style.gridColumn=i%2+1;
+ const cell=(val,id,t)=>`<div class="row"><input inputmode="numeric" autocomplete="off" aria-label="Số tiền" title="${t}" data-id="${id}" value="${val}"></div>`;
+ const empty=Math.max(1,12-L.length-(start?1:0));
+ panel.innerHTML=`<h4>${KHO[i][2]}</h4><div id="krows">${start?`<div class="row" title="Số có sẵn từ trước">${vnd(start)}</div>`:""}${L.map(e=>cell(vnd(e.a),e.id,"Ngày "+e.d.slice(8)+"/"+e.d.slice(5,7))).join("")}${cell("","","").repeat(empty)}</div><div class="row" id="ksum">TỔNG: ${vnd(bal(cur))}</div><div id="kmsg" role="status"></div>`;
+ const f=panel.querySelector('input[data-id=""]');$("krows").scrollTop=Math.max(0,f.offsetTop-$("krows").offsetTop-370)}
+box.addEventListener("click",e=>{const b=e.target.closest(".ic");if(!b)return;cur=cur===b.dataset.k?"":b.dataset.k;render()});
+panel.addEventListener("input",e=>{const el=e.target,n=el.value.replace(/\D/g,"");el.value=(el.value.trim()[0]==="-"?"-":"")+(n?vnd(Number(n)):"")});
+panel.addEventListener("change",e=>{const el=e.target,a=parse(el.value),id=Number(el.dataset.id),q=data(),old=id?q.log.find(x=>x.id===id):null;
+ if(!a&&!old)return;
+ if(q[cur]+a-(old?old.a:0)<0){render();$("kmsg").textContent="Kho chỉ còn "+vnd(q[cur])+" đ.";return}
+ q[cur]+=a-(old?old.a:0);
+ if(!old)q.log.push({id:Date.now(),d:today(),k:cur,a});else if(a)old.a=a;else q.log=q.log.filter(x=>x!==old);
+ save();finSummary();render();if(!old){const n=panel.querySelector('input[data-id=""]');n.focus()}});
+panel.addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
 })();
 </script>
 </body></html>
