@@ -1000,15 +1000,16 @@ requestAnimationFrame(draw);
 const g=document.getElementById("granary");if(!g)return;
 const KHO=[["thach","💎","Kho linh thạch"],["traicay","🍎","Kho trái cây"],["thao","🌿","Kho linh thảo"],["thoc","🌾","Kho thóc"]];
 const box=document.createElement("div");box.id="khobox";g.parentElement.appendChild(box);g.style.display="none";const sub=g.parentElement.querySelector(".sub");if(sub)sub.style.display="none";
-box.innerHTML=`<style>#khobox{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}#khobox .ic{min-height:58px;font-size:16px;font-weight:700;background:#242424;color:#fff;border:0;border-radius:16px}#khobox .ic[aria-expanded=true]{outline:2px solid var(--gold)}#kpanel{background:#fff;color:#111;border:1px solid #111;min-width:0}#kpanel[hidden]{display:none}#kpanel h4{margin:0;padding:9px 4px;border-bottom:1px solid #111;text-align:center;font-weight:400;text-transform:uppercase}#krows{max-height:444px;overflow-y:auto}#kpanel .row{border-bottom:1px solid #111;height:37px;display:flex;align-items:center;justify-content:center}#kpanel input{width:100%;height:100%;border:0;border-radius:0;background:#fff;color:#111;text-align:center;font-size:17px;padding:0}#kpanel input:focus{background:#fffde7}#ksum{font-weight:700;background:#dcedc8}#kpanel #ksum input{background:transparent;font-weight:700}#kmsg{text-align:center;font-size:13px;color:#b00020}</style>
+box.innerHTML=`<style>#khobox{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}#khobox .ic{min-height:58px;font-size:16px;font-weight:700;background:#242424;color:#fff;border:0;border-radius:16px}#khobox .ic[aria-expanded=true]{outline:2px solid var(--gold)}#kpanel{background:#fff;color:#111;border:1px solid #111;min-width:0}#kpanel[hidden]{display:none}#kpanel h4{margin:0;padding:9px 4px;border-bottom:1px solid #111;text-align:center;font-weight:400;text-transform:uppercase}#krows{max-height:444px;overflow-y:auto}#kpanel .row{border-bottom:1px solid #111;height:37px;display:flex;align-items:center;justify-content:center}#kpanel input{width:100%;height:100%;border:0;border-radius:0;background:#fff;color:#111;text-align:center;font-size:17px;padding:0}#kpanel input:focus{background:#fffde7}#ksum{font-weight:700;background:#dcedc8}#kpanel #ksum input{background:transparent;font-weight:700}#kpanel .kd{flex:0 0 42%;align-self:stretch;display:flex;align-items:center;justify-content:center;border-right:1px solid #111;font-size:14px;font-variant-numeric:tabular-nums}#kpanel .row input{flex:1;min-width:0}#kpanel .khead{font-weight:700}#kpanel .khead b{flex:1;text-align:center}#kmsg{text-align:center;font-size:13px;color:#b00020}</style>
 ${KHO.map(([k,e,t],i)=>`<button type="button" class="ic" data-k="${k}" aria-expanded="false" style="grid-row:${i<2?1:3};grid-column:${i%2+1}">${e} ${t}</button>`).join("")}
 <div id="kpanel" hidden></div>`;
 const panel=box.querySelector("#kpanel"),$=id=>panel.querySelector("#"+id);
 let cur="";
 const data=()=>{if(!state.tokien){const f=finStats().f;state.tokien={thoc:f.qk,traicay:f.oh,thach:f.vang+f.mt,thao:0,log:[]}}state.tokien.thao=state.tokien.thao||0;return state.tokien};
 const bal=k=>state.tokien?state.tokien[k]||0:(f=>({thoc:f.qk,traicay:f.oh,thach:f.vang+f.mt,thao:0})[k])(finStats().f);
-// bảng chỉ hiện khoản của hôm nay
-const list=k=>((state.tokien&&state.tokien.log)||[]).filter(e=>e.k===k&&e.d===today());
+// bảng hiện mọi khoản đã ghi, kèm ngày
+const list=k=>((state.tokien&&state.tokien.log)||[]).filter(e=>e.k===k);
+const ngayVN=d=>String(d||"").split("-").reverse().join("/");
 const parse=t=>(t.trim()[0]==="-"?-1:1)*Number(t.replace(/\D/g,""));
 const row=(label,val,id)=>`<div class="row"><span>${label}</span><input inputmode="numeric" autocomplete="off" aria-label="Số tiền ${label}" data-id="${id}" value="${val}" placeholder="${id?"":"Nhập số tiền"}"></div>`;
 function render(){
@@ -1017,9 +1018,9 @@ function render(){
  const i=KHO.findIndex(x=>x[0]===cur),L=list(cur);
  // bảng nằm ngay dưới nút đang chọn
  panel.style.gridRow=i<2?2:4;panel.style.gridColumn=i%2+1;
- const cell=(val,id,t)=>`<div class="row"><input inputmode="numeric" autocomplete="off" aria-label="Số tiền" title="${t}" data-id="${id}" value="${val}"></div>`;
+ const cell=(val,id,t,d)=>`<div class="row"><span class="kd">${ngayVN(d)}</span><input inputmode="numeric" autocomplete="off" aria-label="Số tiền" title="${t}" data-id="${id}" value="${val}"></div>`;
  const empty=Math.max(1,8-L.length);
- panel.innerHTML=`<div id="krows">${L.map(e=>cell(vnd(e.a),e.id,"Khoản hôm nay")).join("")}${cell("","","").repeat(empty)}</div><div class="row" id="ksum"><span style="padding-left:8px;white-space:nowrap">ĐANG CÓ</span><input id="ktotal" inputmode="numeric" autocomplete="off" aria-label="Số đang có trong kho" title="Bấm để sửa số đang có" value="${vnd(bal(cur))}"></div><div id="kmsg" role="status"></div>`;
+ panel.innerHTML=`<div class="row khead"><span class="kd">Ngày</span><b>Số tiền</b></div><div id="krows">${L.map(e=>cell(vnd(e.a),e.id,"Khoản ngày "+ngayVN(e.d),e.d)).join("")}${cell("","","Khoản mới hôm nay",today())}${cell("","","","").repeat(empty-1)}</div><div class="row" id="ksum"><span style="padding-left:8px;white-space:nowrap">ĐANG CÓ</span><input id="ktotal" inputmode="numeric" autocomplete="off" aria-label="Số đang có trong kho" title="Bấm để sửa số đang có" value="${vnd(bal(cur))}"></div><div id="kmsg" role="status"></div>`;
  const f=panel.querySelector('input[data-id=""]');$("krows").scrollTop=Math.max(0,f.offsetTop-$("krows").offsetTop-370)}
 box.addEventListener("click",e=>{const b=e.target.closest(".ic");if(!b)return;cur=cur===b.dataset.k?"":b.dataset.k;render()});
 panel.addEventListener("input",e=>{const el=e.target,n=el.value.replace(/\D/g,"");el.value=(el.value.trim()[0]==="-"?"-":"")+(n?vnd(Number(n)):"")});
