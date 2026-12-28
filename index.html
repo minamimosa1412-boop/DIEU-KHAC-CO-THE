@@ -184,7 +184,7 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
    <div id="khoBox"></div>
    <div class="actions" style="margin-top:10px"><label class="btn" for="khofile">Mang kho từ Excel vào</label><input id="khofile" type="file" accept=".xlsx" hidden></div>
    <div class="toast" id="khoMsg" aria-live="polite"></div>
-   <details><summary class="small muted" style="cursor:pointer">＋ Thêm một món</summary><div class="form"><label>Tên sản phẩm<input id="khoName" maxlength="80" list="khoNames" oninput="khoFill()"></label><label>Thương hiệu<input id="khoBrand" maxlength="50"></label><label>Nhóm<input id="khoGroup" list="khoGroups" maxlength="50" placeholder="Ví dụ: Serum"></label><label>Số lượng<input id="khoQty" type="number" min="0" step="1" value="1"></label><label>Hạn sử dụng (tháng/năm)<input id="khoExp" type="month"></label><label>Trạng thái<select id="khoStatus"><option value="">Đang có</option><option>Chưa về</option></select></label></div><datalist id="khoGroups"></datalist><datalist id="khoNames"></datalist><button class="btn primary" type="button" onclick="khoAddNew()">Cất vào túi</button></details>
+   <details><summary class="small muted" style="cursor:pointer">＋ Thêm một món</summary><div class="form"><label>Tên sản phẩm<input id="khoName" maxlength="80" list="khoNames" oninput="khoFill()"></label><label>Thương hiệu<input id="khoBrand" maxlength="50"></label><label>Nhóm<input id="khoGroup" list="khoGroups" maxlength="50" placeholder="Ví dụ: Serum"></label><label>Số lượng<input id="khoQty" type="number" min="0" step="1" value="1"></label><label>Hạn sử dụng (tháng/năm)<input id="khoExp" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="Ví dụ: 0227" onchange="const v=khoHSD(this.value);if(v)this.value=v"></label><label>Trạng thái<select id="khoStatus"><option value="">Đang có</option><option>Chưa về</option></select></label></div><datalist id="khoGroups"></datalist><datalist id="khoNames"></datalist><button class="btn primary" type="button" onclick="khoAddNew()">Cất vào túi</button></details>
   </section>
   <section class="card" data-page="burrow">
    <h2>🐜 Tổ kiến — hầm dự trữ</h2>
@@ -680,7 +680,10 @@ function khoUse(id){const p=state.kho.find(x=>x.id===id);if(!p||p.q<1)return;p.q
 function khoPlus(id){const p=state.kho.find(x=>x.id===id);if(!p)return;p.q++;save();renderKho();khoMsg("Đã thêm 1 "+p.n+". Giờ có "+p.q+" trong túi.")}
 // chọn tên đã có thì tự điền thương hiệu và nhóm
 function khoFill(){const v=document.getElementById("khoName").value.trim().toLowerCase(),p=state.kho.find(x=>x.n.toLowerCase()===v);if(!p)return;document.getElementById("khoGroup").value=p.g;document.getElementById("khoBrand").value=p.b||""}
-function khoAddNew(){const el=id=>document.getElementById(id),n=el("khoName").value.trim(),g=el("khoGroup").value.trim(),b=el("khoBrand").value.trim(),st=el("khoStatus").value,q=Math.max(0,Math.floor(Number(el("khoQty").value))||0),m=el("khoExp").value,e=m?m.slice(5)+"/"+m.slice(0,4):"";
+// gõ 0227, 22027, 2/27 hay 02/2027 đều thành 02/2027; sai thì trả về null
+function khoHSD(t){t=t.trim();if(!t)return"";const x=/^(\d{1,2})[\/\-. ]?(\d{4}|\d{2})$/.exec(t);if(!x||+x[1]<1||+x[1]>12)return null;return x[1].padStart(2,"0")+"/"+(x[2].length===2?"20"+x[2]:x[2])}
+function khoAddNew(){const el=id=>document.getElementById(id),n=el("khoName").value.trim(),g=el("khoGroup").value.trim(),b=el("khoBrand").value.trim(),st=el("khoStatus").value,q=Math.max(0,Math.floor(Number(el("khoQty").value))||0),e=khoHSD(el("khoExp").value);
+ if(e===null){khoMsg("HSD chưa đúng. Gõ tháng rồi năm, ví dụ 0227 là 02/2027.");return}
  if(!n||!g){khoMsg("Hãy nhập tên sản phẩm và nhóm.");return}
  if(!q){khoMsg("Số lượng cần từ 1 trở lên.");return}
  // cùng tên nhưng khác hạn sử dụng thì để thành dòng riêng
