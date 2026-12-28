@@ -184,7 +184,7 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
    <div id="khoBox"></div>
    <div class="actions" style="margin-top:10px"><label class="btn" for="khofile">Mang kho từ Excel vào</label><input id="khofile" type="file" accept=".xlsx" hidden></div>
    <div class="toast" id="khoMsg" aria-live="polite"></div>
-   <details><summary class="small muted" style="cursor:pointer">＋ Thêm một món</summary><div class="form"><label>Tên sản phẩm<input id="khoName" maxlength="80"></label><label>Nhóm<input id="khoGroup" list="khoGroups" maxlength="50" placeholder="Ví dụ: Serum"></label><label>Số lượng<input id="khoQty" type="number" min="0" step="1" value="1"></label></div><datalist id="khoGroups"></datalist><button class="btn primary" type="button" onclick="khoAddNew()">Cất vào túi</button></details>
+   <details><summary class="small muted" style="cursor:pointer">＋ Thêm một món</summary><div class="form"><label>Tên sản phẩm<input id="khoName" maxlength="80" list="khoNames" oninput="khoFill()"></label><label>Thương hiệu<input id="khoBrand" maxlength="50"></label><label>Nhóm<input id="khoGroup" list="khoGroups" maxlength="50" placeholder="Ví dụ: Serum"></label><label>Số lượng<input id="khoQty" type="number" min="0" step="1" value="1"></label><label>Hạn sử dụng (tháng/năm)<input id="khoExp" type="month"></label><label>Trạng thái<select id="khoStatus"><option value="">Đang có</option><option>Chưa về</option></select></label></div><datalist id="khoGroups"></datalist><datalist id="khoNames"></datalist><button class="btn primary" type="button" onclick="khoAddNew()">Cất vào túi</button></details>
   </section>
   <section class="card" data-page="burrow">
    <h2>🐜 Tổ kiến — hầm dự trữ</h2>
@@ -670,6 +670,7 @@ const khoMsg=t=>{document.getElementById("khoMsg").textContent=t};
 const khoId=()=>"k_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6);
 function expSoon(e){const m=/^(\d\d)\/(\d{4})$/.exec(e||"");if(!m)return 0;const d=(new Date(+m[2],+m[1],0)-new Date(today()+"T12:00:00"))/864e5;return d<0?2:d<=120?1:0}
 function renderKho(){const box=document.getElementById("khoBox");if(!box)return;const G={};state.kho.filter(p=>p.q>0).forEach(p=>{(G[p.g]=G[p.g]||[]).push(p)});const names=Object.keys(G);
+ document.getElementById("khoNames").innerHTML=state.kho.map(p=>`<option value="${bookEscape(p.n)}">`).join("");
  document.getElementById("khoGroups").innerHTML=names.map(n=>`<option value="${bookEscape(n)}">`).join("");
  if(!names.length){box.innerHTML='<div class="note">Túi còn trống. Mang file Excel kho mỹ phẩm vào hoặc thêm từng món.</div>';return}
  box.innerHTML=names.map(n=>{const L=G[n],k=encodeURIComponent(n);
@@ -677,9 +678,15 @@ function renderKho(){const box=document.getElementById("khoBox");if(!box)return;
    return `<div class="kitem${p.q?"":" empty"}"><div><div>${bookEscape(p.n)}</div><small>${bookEscape(p.b||"")}${p.e?" · HSD "+bookEscape(p.e):""}${w?` · <span class="kwarn">${w===2?"đã hết hạn":"sắp hết hạn"}</span>`:""}${p.s==="Chưa về"?" · chưa về":""}</small></div><div class="kctl"><button class="btn" onclick="khoUse('${p.id}')" ${p.q?"":"disabled"} aria-label="Xài hết 1 ${bookEscape(p.n)}">−</button><b>${p.q}</b><button class="btn" onclick="khoPlus('${p.id}')" aria-label="Thêm 1 ${bookEscape(p.n)}">+</button></div></div>`}).join("")+`</details>`}).join("")}
 function khoUse(id){const p=state.kho.find(x=>x.id===id);if(!p||p.q<1)return;p.q--;save();renderKho();khoMsg("Đã xài hết 1 "+p.n+". Còn "+p.q+" trong túi.")}
 function khoPlus(id){const p=state.kho.find(x=>x.id===id);if(!p)return;p.q++;save();renderKho();khoMsg("Đã thêm 1 "+p.n+". Giờ có "+p.q+" trong túi.")}
-function khoAddNew(){const n=document.getElementById("khoName").value.trim(),g=document.getElementById("khoGroup").value.trim(),q=Math.max(0,Math.floor(Number(document.getElementById("khoQty").value))||0);
+// chọn tên đã có thì tự điền thương hiệu và nhóm
+function khoFill(){const v=document.getElementById("khoName").value.trim().toLowerCase(),p=state.kho.find(x=>x.n.toLowerCase()===v);if(!p)return;document.getElementById("khoGroup").value=p.g;document.getElementById("khoBrand").value=p.b||""}
+function khoAddNew(){const el=id=>document.getElementById(id),n=el("khoName").value.trim(),g=el("khoGroup").value.trim(),b=el("khoBrand").value.trim(),st=el("khoStatus").value,q=Math.max(0,Math.floor(Number(el("khoQty").value))||0),m=el("khoExp").value,e=m?m.slice(5)+"/"+m.slice(0,4):"";
  if(!n||!g){khoMsg("Hãy nhập tên sản phẩm và nhóm.");return}
- const old=state.kho.find(p=>p.n.toLowerCase()===n.toLowerCase());if(old){old.q+=q;old.s=""}else state.kho.push({id:khoId(),g,n,b:"",q,e:"",s:""});save();renderKho();document.getElementById("khoName").value="";khoMsg("Đã cất "+q+" "+n+" vào túi.")}
+ if(!q){khoMsg("Số lượng cần từ 1 trở lên.");return}
+ // cùng tên nhưng khác hạn sử dụng thì để thành dòng riêng
+ const same=state.kho.filter(p=>p.n.toLowerCase()===n.toLowerCase()),old=same.find(p=>(!e||p.e===e)&&p.q>0&&(p.s==="Chưa về")===(st==="Chưa về"))||same.find(p=>!p.q);
+ if(old){if(!old.q){old.g=g;old.e=e;old.s=st}old.b=b||old.b;old.q+=q}else state.kho.push({id:khoId(),g,n,b,q,e,s:st});
+ save();renderKho();["khoName","khoBrand","khoExp","khoStatus"].forEach(i=>el(i).value="");el("khoQty").value=1;khoMsg("Đã cất "+q+" "+n+" vào túi.")}
 document.getElementById("khofile").onchange=e=>{const f=e.target.files[0];if(!f)return;
  if(!window.XLSX){khoMsg("Chưa mở được file lúc này. Hãy kiểm tra mạng rồi thử lại.");return}
  const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:"array",cellDates:true});let add=0,keep=0,found=false;
