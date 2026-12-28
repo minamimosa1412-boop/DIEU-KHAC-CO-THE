@@ -229,7 +229,6 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
 </section>
 <section class="card" id="panel-library" data-page="library">
  <h2>📚 Tàng Kinh Các</h2>
- <p class="muted small">Mỗi quyển sách bạn tìm được là một bí kíp. Ghi lại tên sách, cập nhật số trang đã đọc; khi đọc hết, bí kíp tự động đạt cảnh giới Viên mãn. Chọn thể loại cho mỗi quyển: sách về kỷ luật và làm chủ kỹ năng (như Mastery) rèn Thần Thức, sách tài chính rèn Tài Đạo, và cứ thế. Mỗi quyển có bảng tự chấm điểm từng mặt (1 đến 10); điểm trung bình quyết định bí kíp thuộc Hạ cấp, Trung cấp hay Cao cấp.</p>
  <div class="vault-total"><div><span class="muted small">Bí kíp đã sưu tầm</span><br><strong id="bookTotal">0</strong></div><div><span class="muted small">Đã tu luyện thành công</span><br><strong id="bookDone">0</strong></div><div><span class="muted small">Đang lĩnh hội</span><br><strong id="bookActive">0</strong></div></div>
  
  <form class="bookform" id="bookForm">
@@ -487,7 +486,7 @@ function renderBooks(){renderSkills();
  const books=state.books||[],done=books.filter(b=>b.pagesRead>=b.totalPages).length;
  document.getElementById("bookTotal").textContent=books.length;
  document.getElementById("bookDone").textContent=done;
- document.getElementById("bookActive").textContent=books.length-done;
+ document.getElementById("bookActive").textContent=books.filter(b=>b.pagesRead>0&&b.pagesRead<b.totalPages).length;
  const host=document.getElementById("bookLibrary");
  if(!books.length){host.innerHTML='<div class="note" style="grid-column:1/-1">Tàng Kinh Các hiện chưa có bí kíp. Hãy ghi lại quyển sách đầu tiên bạn tìm được.</div>';return}
  host.innerHTML=books.map(b=>{
@@ -670,7 +669,7 @@ const khoOpen={};
 const khoMsg=t=>{document.getElementById("khoMsg").textContent=t};
 const khoId=()=>"k_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6);
 function expSoon(e){const m=/^(\d\d)\/(\d{4})$/.exec(e||"");if(!m)return 0;const d=(new Date(+m[2],+m[1],0)-new Date(today()+"T12:00:00"))/864e5;return d<0?2:d<=120?1:0}
-function renderKho(){const box=document.getElementById("khoBox");if(!box)return;const G={};state.kho.forEach(p=>{(G[p.g]=G[p.g]||[]).push(p)});const names=Object.keys(G);
+function renderKho(){const box=document.getElementById("khoBox");if(!box)return;const G={};state.kho.filter(p=>p.q>0).forEach(p=>{(G[p.g]=G[p.g]||[]).push(p)});const names=Object.keys(G);
  document.getElementById("khoGroups").innerHTML=names.map(n=>`<option value="${bookEscape(n)}">`).join("");
  if(!names.length){box.innerHTML='<div class="note">Túi còn trống. Mang file Excel kho mỹ phẩm vào hoặc thêm từng món.</div>';return}
  box.innerHTML=names.map(n=>{const L=G[n],k=encodeURIComponent(n);
@@ -680,7 +679,7 @@ function khoUse(id){const p=state.kho.find(x=>x.id===id);if(!p||p.q<1)return;p.q
 function khoPlus(id){const p=state.kho.find(x=>x.id===id);if(!p)return;p.q++;save();renderKho();khoMsg("Đã thêm 1 "+p.n+". Giờ có "+p.q+" trong túi.")}
 function khoAddNew(){const n=document.getElementById("khoName").value.trim(),g=document.getElementById("khoGroup").value.trim(),q=Math.max(0,Math.floor(Number(document.getElementById("khoQty").value))||0);
  if(!n||!g){khoMsg("Hãy nhập tên sản phẩm và nhóm.");return}
- state.kho.push({id:khoId(),g,n,b:"",q,e:"",s:""});save();renderKho();document.getElementById("khoName").value="";khoMsg("Đã cất "+q+" "+n+" vào túi.")}
+ const old=state.kho.find(p=>p.n.toLowerCase()===n.toLowerCase());if(old){old.q+=q;old.s=""}else state.kho.push({id:khoId(),g,n,b:"",q,e:"",s:""});save();renderKho();document.getElementById("khoName").value="";khoMsg("Đã cất "+q+" "+n+" vào túi.")}
 document.getElementById("khofile").onchange=e=>{const f=e.target.files[0];if(!f)return;
  if(!window.XLSX){khoMsg("Chưa mở được file lúc này. Hãy kiểm tra mạng rồi thử lại.");return}
  const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:"array",cellDates:true});let add=0,keep=0,found=false;
