@@ -280,6 +280,10 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
  <p class="muted">Đột phá cần căn cơ, kỷ luật và sự chuẩn bị. Thử thách trong game phản ánh tiến độ thực tế, không phạt mất dữ liệu hoặc tài nguyên đời thật khi thất bại.</p>
  <div id="xTribulation"></div>
 </section>
+<section class="card" data-page="wardrobe" style="padding:6px">
+ <iframe id="wardrobeFrame" data-src="tu-quan-ao.html" title="Tủ quần áo" style="display:block;width:100%;height:calc(100vh - 110px);height:calc(100dvh - 110px);border:0;border-radius:10px;background:#f3e3c4"></iframe>
+ <script>(()=>{const f=document.getElementById("wardrobeFrame"),nap=()=>{if(location.hash==="#wardrobe"&&!f.src)f.src=f.dataset.src};addEventListener("hashchange",nap);nap()})();</script>
+</section>
 <section class="card" data-page="map">
  <div class="x-world-hero"><div class="sub">SƠN HÀ ĐẠO ĐỒ · VÙNG ĐẤT KHỞI NGUYÊN</div><h2>🗺️ Bản Đồ Tu Tiên</h2><p>Mỗi vùng đất mở ra theo cảnh giới và thành tựu. Hãy chọn nơi đang đủ duyên để khám phá.</p><div class="x-world-meta" id="xWorldMeta"></div></div>
  <div id="xWorldMap" class="x-world-grid"></div>
@@ -753,7 +757,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 render();
 document.addEventListener("pointermove",e=>{const v=document.querySelector(".hero svg");if(!v)return;const r=v.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/innerWidth,y=(e.clientY-r.top-r.height/2)/innerHeight;v.style.transition="transform .15s";v.style.transform="perspective(700px) rotateY("+(x*14).toFixed(1)+"deg) rotateX("+(-y*8).toFixed(1)+"deg)"});
 (function(){
- const MENU=[["habits","📜","Việc hôm nay","Thói quen mỗi ngày"],["pet","🐾","Thú cưng","Bạn đồng hành"],["bag","🎒","Hành trang","Kho mỹ phẩm"],["burrow","🐜","Tổ kiến","Hầm dự trữ tiền"],["skills","🔮","Căn cơ tu luyện","Sách đã đọc"],["body","🧘","Trạng thái cơ thể","Ba mươi ngày qua"],["home","🏠","Tổ ấm","Việc nhà"],["library","📚","Tàng Kinh Các","Sách của bạn"],["journey","🗺️","Chặng đường","Mười cảnh giới của thế giới"],["month","📅","Tháng qua","Ba mươi ngày"],["year","📈","Năm qua","Bảng cả năm"],["save","💾","Ký ức","Sao lưu dữ liệu"]];
+ const MENU=[["habits","📜","Việc hôm nay","Thói quen mỗi ngày"],["pet","🐾","Thú cưng","Bạn đồng hành"],["bag","🎒","Hành trang","Kho mỹ phẩm"],["burrow","🐜","Tổ kiến","Hầm dự trữ tiền"],["skills","🔮","Căn cơ tu luyện","Sách đã đọc"],["body","🧘","Trạng thái cơ thể","Ba mươi ngày qua"],["home","🏠","Tổ ấm","Việc nhà"],["library","📚","Tàng Kinh Các","Sách của bạn"],["journey","🗺️","Chặng đường","Mười cảnh giới của thế giới"],["month","📅","Tháng qua","Ba mươi ngày"],["year","📈","Năm qua","Bảng cả năm"],["wardrobe","👗","Tủ quần áo","Phối đồ và STYLE"],["save","💾","Ký ức","Sao lưu dữ liệu"]];
  const lay=document.querySelector(".layout"),st=lay.querySelectorAll(".stack"),host=document.createElement("div"),title={};
  host.id="pages";host.innerHTML='<div id="backbar"><button class="btn" id="backbtn">← Trang chính</button><b id="pgtitle"></b></div>';lay.after(host);
  document.querySelectorAll("[data-page]").forEach(el=>{el.classList.add("pg");host.appendChild(el)});
