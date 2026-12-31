@@ -107,9 +107,10 @@ d.onclick=()=>{if(d.textContent=="×"){d.textContent="Xoá?";d.style.width="60px
 if(o.k){put("tqaDel",[...get("tqaDel",[]),o.k]);flushDel()}
 tx("readwrite",s=>s.delete(o.id)).then(render,fail)};const t=document.createElement("button");t.className="t";
 const ve=()=>{f.classList.toggle("ok",!!o.ok);t.setAttribute("aria-pressed",!!o.ok);t.textContent=o.ok?"✓ Đã đủ đồ":"Đánh dấu đủ đồ"};ve();
-t.onclick=async()=>{o.ok=!o.ok;ve();try{await tx("readwrite",s=>s.put(o));if(base&&o.k){say("Đang lưu…");await base.collection("style").doc(o.k).set({ok:o.ok},{merge:true});say("Đã đồng bộ ✓")}}catch(e){cloudErr(e)}};
+t.onclick=async()=>{o.ok=!o.ok;o.dirty=true;ve();try{const cur=await tx("readonly",s=>s.get(o.id));if(!cur)return;Object.assign(o,{k:cur.k,synced:cur.synced});await tx("readwrite",s=>s.put(o));if(uid&&o.synced===uid)await guiOk(o)}catch(e){cloudErr(e)}};
 f.appendChild(t);sg.appendChild(f)}
 async function render(){const a=await all();a.sort((x,y)=>String(x.k||x.id).localeCompare(String(y.k||y.id)));sg.replaceChildren();a.forEach(card);sm.textContent=a.length?"":"Chưa có hình nào. Bấm \"Thêm hình phối đồ\" để chọn ảnh."}
+async function guiOk(o){if(!base||!o.k)return;const v=!!o.ok;say("Đang lưu…");await base.collection("style").doc(o.k).set({ok:v},{merge:true});const cur=await tx("readonly",s=>s.get(o.id));if(cur&&!!cur.ok===v){delete cur.dirty;await tx("readwrite",s=>s.put(cur))}say("Đã đồng bộ ✓")}
 function flushDel(){if(!base)return;get("tqaDel",[]).forEach(k=>base.collection("style").doc(k).delete().then(()=>put("tqaDel",get("tqaDel",[]).filter(x=>x!==k)),cloudErr))}
 async function upload(o){if(!base)return;try{if(!o.k)o.k=newKey(o.id);if(o.img.length>900000)o.img=await fit(o.img);await tx("readwrite",s=>s.put(o));say("Đang tải hình lên…");
 const me=uid;await base.collection("style").doc(o.k).set(plain({img:o.img,ok:!!o.ok}));o.synced=me;const cur=await tx("readonly",s=>s.get(o.id));if(cur)await tx("readwrite",s=>s.put(o));say("Đã đồng bộ ✓")}catch(e){cloudErr(e)}}
@@ -117,9 +118,9 @@ up.onchange=async()=>{let bad=0,n=0;for(const file of [...up.files]){const u=URL
 /* gộp hình giữa máy này và tài khoản */
 let chain=Promise.resolve();
 async function merge(docs){const dead=new Set(get("tqaDel",[])),remote=new Map(docs.map(d=>[d.id,d.data()])),local=await all(),have=new Set();
-for(const o of local){if(o.k&&remote.has(o.k)){have.add(o.k);const r=remote.get(o.k),moi="ok" in r&&!!o.ok!==!!r.ok;if(moi)o.ok=!!r.ok;if(moi||o.synced!==uid){o.synced=uid;await tx("readwrite",s=>s.put(o))}}
+for(const o of local){if(o.k&&remote.has(o.k)){have.add(o.k);const r=remote.get(o.k),gui=o.dirty||(o.ok&&!("ok" in r)),moi=!gui&&"ok" in r&&!!o.ok!==!!r.ok;if(moi)o.ok=!!r.ok;if(moi||o.synced!==uid){o.synced=uid;await tx("readwrite",s=>s.put(o))}if(gui)guiOk(o).catch(cloudErr)}
 else if(o.synced===uid)await tx("readwrite",s=>s.delete(o.id));else if(!o.synced)await upload(o)}
-for(const [k,r] of remote)if(!have.has(k)&&!dead.has(k)&&!local.some(o=>o.k===k))await tx("readwrite",s=>s.add({img:r.img,ok:!!r.ok,k,synced:uid}));
+for(const [k,r] of remote)if(r.img&&!have.has(k)&&!dead.has(k)&&!local.some(o=>o.k===k))await tx("readwrite",s=>s.add({img:r.img,ok:!!r.ok,k,synced:uid}));
 await render()}
 /* trạng thái đang giặt / đã dơ */
 function applyState(n){Object.keys(state).forEach(k=>delete state[k]);Object.assign(state,n);put("tuQuanAoState",state);
