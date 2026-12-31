@@ -106,11 +106,22 @@ v.onclick=()=>{const big=new Image();big.src=o.img;$("v").replaceChildren(big);$
 d.onclick=()=>{if(d.textContent=="×"){d.textContent="Xoá?";d.style.width="60px";d.style.borderRadius="16px";d.style.fontSize="13px";setTimeout(()=>{d.textContent="×";d.removeAttribute("style")},3000);return}
 if(o.k){put("tqaDel",[...get("tqaDel",[]),o.k]);flushDel()}
 tx("readwrite",s=>s.delete(o.id)).then(render,fail)};const t=document.createElement("button");t.className="t";
-const ve=()=>{f.classList.toggle("ok",!!o.ok);t.setAttribute("aria-pressed",!!o.ok);t.textContent=o.ok?"✓ Đã đủ đồ":"Đánh dấu đủ đồ"};ve();
-t.onclick=async()=>{o.ok=!o.ok;o.dirty=true;ve();try{const cur=await tx("readonly",s=>s.get(o.id));if(!cur)return;Object.assign(o,{k:cur.k,synced:cur.synced});await tx("readwrite",s=>s.put(o));if(uid&&o.synced===uid)await guiOk(o)}catch(e){cloudErr(e)}};
+const co=()=>get("tqaTick",{})[khoa(o)]??!!o.ok;
+const ve=f.ve=()=>{const v=co();f.classList.toggle("ok",v);t.setAttribute("aria-pressed",v);t.textContent=v?"✓ Đã đủ đồ":"Đánh dấu đủ đồ"};ve();
+t.onclick=()=>{const v=!co(),k=khoa(o);put("tqaTick",{...get("tqaTick",{}),[k]:v});put("tqaPend",{...get("tqaPend",{}),[k]:v});ve();dem();guiTick()};
 f.appendChild(t);sg.appendChild(f)}
-async function render(){const a=await all();a.sort((x,y)=>String(x.k||x.id).localeCompare(String(y.k||y.id)));sg.replaceChildren();a.forEach(card);sm.textContent=a.length?"":"Chưa có hình nào. Bấm \"Thêm hình phối đồ\" để chọn ảnh."}
-async function guiOk(o){if(!base||!o.k)return;const v=!!o.ok;say("Đang lưu…");await base.collection("style").doc(o.k).set({ok:v},{merge:true});const cur=await tx("readonly",s=>s.get(o.id));if(cur&&!!cur.ok===v){delete cur.dirty;await tx("readwrite",s=>s.put(cur))}say("Đã đồng bộ ✓")}
+async function render(){const a=await all();a.sort((x,y)=>String(x.k||x.id).localeCompare(String(y.k||y.id)));sg.replaceChildren();a.forEach(card);dem();sm.textContent=a.length?"":"Chưa có hình nào. Bấm \"Thêm hình phối đồ\" để chọn ảnh."}
+/*TICK*/
+const khoa=o=>o.k||"id"+o.id;
+function dem(){let e=document.getElementById("dem");if(!e){e=document.createElement("p");e.id="dem";sm.before(e)}
+const n=sg.querySelectorAll("figure.ok").length,c=Object.keys(get("tqaPend",{})).length;e.textContent="Đủ đồ: "+n+" hình"+(c?" · "+c+" dấu chờ gửi":"")+" (bản 3)"}
+function veLai(){sg.querySelectorAll("figure").forEach(f=>f.ve());dem()}
+async function guiTick(){if(!base)return;const p=get("tqaPend",{});if(!Object.keys(p).length)return;
+try{await base.collection("wardrobe").doc("ticks").set({ok:p},{merge:true});const q=get("tqaPend",{});for(const k in p)if(q[k]===p[k])delete q[k];put("tqaPend",q);dem()}catch(e){cloudErr(e)}}
+async function nhanTick(d){const R=(d&&d.ok)||{},p=get("tqaPend",{});
+for(const o of await all())if(o.ok&&o.k&&!(o.k in R)&&!(o.k in p))p[o.k]=true;
+put("tqaPend",p);put("tqaTick",{...get("tqaTick",{}),...R,...p});veLai();guiTick()}
+/*END*/
 function flushDel(){if(!base)return;get("tqaDel",[]).forEach(k=>base.collection("style").doc(k).delete().then(()=>put("tqaDel",get("tqaDel",[]).filter(x=>x!==k)),cloudErr))}
 async function upload(o){if(!base)return;try{if(!o.k)o.k=newKey(o.id);if(o.img.length>900000)o.img=await fit(o.img);await tx("readwrite",s=>s.put(o));say("Đang tải hình lên…");
 const me=uid;await base.collection("style").doc(o.k).set(plain({img:o.img,ok:!!o.ok}));o.synced=me;const cur=await tx("readonly",s=>s.get(o.id));if(cur)await tx("readwrite",s=>s.put(o));say("Đã đồng bộ ✓")}catch(e){cloudErr(e)}}
@@ -118,7 +129,7 @@ up.onchange=async()=>{let bad=0,n=0;for(const file of [...up.files]){const u=URL
 /* gộp hình giữa máy này và tài khoản */
 let chain=Promise.resolve();
 async function merge(docs){const dead=new Set(get("tqaDel",[])),remote=new Map(docs.map(d=>[d.id,d.data()])),local=await all(),have=new Set();
-for(const o of local){if(o.k&&remote.has(o.k)){have.add(o.k);const r=remote.get(o.k),gui=o.dirty||(o.ok&&!("ok" in r)),moi=!gui&&"ok" in r&&!!o.ok!==!!r.ok;if(moi)o.ok=!!r.ok;if(moi||o.synced!==uid){o.synced=uid;await tx("readwrite",s=>s.put(o))}if(gui)guiOk(o).catch(cloudErr)}
+for(const o of local){if(o.k&&remote.has(o.k)){have.add(o.k);if(o.synced!==uid){o.synced=uid;await tx("readwrite",s=>s.put(o))}}
 else if(o.synced===uid)await tx("readwrite",s=>s.delete(o.id));else if(!o.synced)await upload(o)}
 for(const [k,r] of remote)if(r.img&&!have.has(k)&&!dead.has(k)&&!local.some(o=>o.k===k))await tx("readwrite",s=>s.add({img:r.img,ok:!!r.ok,k,synced:uid}));
 await render()}
@@ -135,6 +146,7 @@ if(!user){say("Đăng nhập ở góc dưới để đồng bộ tủ đồ gi�
 uid=user.uid;fs=F.firestore();base=fs.collection("users").doc(uid);say("Đang đồng bộ…");flushDel();
 off.push(base.collection("wardrobe").doc("state").onSnapshot({includeMetadataChanges:true},server(s=>{const r=s.data(),at=get("tuQuanAoAt",0);
 if(r&&r.at>at){put("tuQuanAoAt",r.at);applyState(JSON.parse(JSON.stringify(r.state)))}else if(r?at>r.at:Object.keys(state).length){if(!at)put("tuQuanAoAt",Date.now());pushState()}say("Đã đồng bộ ✓")}),cloudErr));
+off.push(base.collection("wardrobe").doc("ticks").onSnapshot({includeMetadataChanges:true},server(s=>nhanTick(s.data()).catch(cloudErr)),cloudErr));
 off.push(base.collection("style").onSnapshot({includeMetadataChanges:true},server(s=>{const docs=s.docs;chain=chain.then(()=>merge(docs)).catch(cloudErr)}),cloudErr))})}
 try{const r=indexedDB.open("tuQuanAoStyle",1);r.onupgradeneeded=()=>r.result.createObjectStore("style",{keyPath:"id",autoIncrement:true});r.onerror=fail;
 r.onsuccess=()=>{db=r.result;render().then(connect,fail)}}catch(e){fail();connect()}})();
