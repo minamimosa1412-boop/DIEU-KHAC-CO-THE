@@ -203,9 +203,9 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
 
  <div class="stack">
   <section class="card" data-page="habits">
-   <h2>📜 Việc hôm nay</h2>
+   <h2>✅ TO DO LIST</h2>
    <div class="sub">Mỗi việc làm xong, cơ thể và linh khí của bạn lớn thêm một chút.</div>
-   <div id="habits"></div>
+   <div id="habits"></div><div id="todoHours"></div>
     
    <div class="toast" id="toast" aria-live="polite"></div>
   </section>
@@ -290,6 +290,17 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
  <div class="x-panel" style="margin-top:14px"><h3>📜 Nhật ký hành trình</h3><div id="xWorldLog" class="x-log"></div></div>
 </section>
 
+<section class="card" data-page="lifestyle">
+<style>
+#lsHead{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 20px}#lsHead b{display:block;font-size:24px;color:var(--gold)}
+.ls-row{border-bottom:1px solid #ffffff12}.ls-row summary{display:grid;grid-template-columns:22px 1fr 96px;gap:10px;align-items:center;padding:10px 0;cursor:pointer;list-style:none}
+.ls-row summary::-webkit-details-marker{display:none}.ls-row .bar span{display:block;height:100%;background:var(--jade)}
+.ls-row output{font-size:12px;color:var(--muted);text-align:right}.ls-row input{width:100%;margin:0 0 12px;accent-color:var(--jade)}
+</style>
+<h2>LIFE STYLE 2027</h2><div class="sub">Hành trình kiến tạo phiên bản tốt hơn của chính mình</div>
+<div id="lsHead"><div>Thời gian năm<b id="lsDay"></b><span class="sub" id="lsDayText"></span></div><div>Mục tiêu cuộc sống<b>10</b><span class="sub">Trụ cột phát triển</span></div></div>
+<h3>10 trụ cột phát triển</h3><div id="lsList"></div>
+</section>
 </main>
 <script>
 (()=>{const box=document.createElement("div");box.setAttribute("role","status");box.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99;max-width:520px;margin:auto;padding:12px 14px;background:#203229;border:1px solid #e4bd72;border-radius:12px;color:#edf3e9;font-size:13px;line-height:1.5;box-shadow:0 12px 30px #0006;display:none";let t;
@@ -757,7 +768,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 render();
 document.addEventListener("pointermove",e=>{const v=document.querySelector(".hero svg");if(!v)return;const r=v.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/innerWidth,y=(e.clientY-r.top-r.height/2)/innerHeight;v.style.transition="transform .15s";v.style.transform="perspective(700px) rotateY("+(x*14).toFixed(1)+"deg) rotateX("+(-y*8).toFixed(1)+"deg)"});
 (function(){
- const MENU=[["habits","📜","Việc hôm nay","Thói quen mỗi ngày"],["pet","🐾","Thú cưng","Bạn đồng hành"],["bag","🎒","Hành trang","Kho mỹ phẩm"],["burrow","🐜","Tổ kiến","Hầm dự trữ tiền"],["skills","🔮","Căn cơ tu luyện","Sách đã đọc"],["body","🧘","Trạng thái cơ thể","Ba mươi ngày qua"],["home","🏠","Tổ ấm","Việc nhà"],["library","📚","Tàng Kinh Các","Sách của bạn"],["journey","🗺️","Chặng đường","Mười cảnh giới của thế giới"],["month","📅","Tháng qua","Ba mươi ngày"],["year","📈","Năm qua","Bảng cả năm"],["wardrobe","👗","Tủ quần áo","Phối đồ và STYLE"],["save","💾","Ký ức","Sao lưu dữ liệu"]];
+ const MENU=[["lifestyle","🎯","Life Style 2027","10 trụ cột phát triển"],["habits","✅","TO DO LIST","Việc và giờ đầu tư hôm nay"],["pet","🐾","Thú cưng","Bạn đồng hành"],["bag","🎒","Hành trang","Kho mỹ phẩm"],["burrow","🐜","Tổ kiến","Hầm dự trữ tiền"],["skills","🔮","Căn cơ tu luyện","Sách đã đọc"],["body","🧘","Trạng thái cơ thể","Ba mươi ngày qua"],["home","🏠","Tổ ấm","Việc nhà"],["library","📚","Tàng Kinh Các","Sách của bạn"],["journey","🗺️","Chặng đường","Mười cảnh giới của thế giới"],["month","📅","Tháng qua","Ba mươi ngày"],["year","📈","Năm qua","Bảng cả năm"],["wardrobe","👗","Tủ quần áo","Phối đồ và STYLE"],["save","💾","Ký ức","Sao lưu dữ liệu"]];
  const lay=document.querySelector(".layout"),st=lay.querySelectorAll(".stack"),host=document.createElement("div"),title={};
  host.id="pages";host.innerHTML='<div id="backbar"><button class="btn" id="backbtn">← Trang chính</button><b id="pgtitle"></b></div>';lay.after(host);
  document.querySelectorAll("[data-page]").forEach(el=>{el.classList.add("pg");host.appendChild(el)});
@@ -875,7 +886,7 @@ try{qiScan()}catch(e){}
   {id:'strategy',n:'Bày Trận Lược',skill:'muu',d:'Lập kế hoạch, xác định ưu tiên và phương án dự phòng.',req:2,steps:'Lập kế hoạch tuần có mục tiêu, thời hạn và phương án B.'},
   {id:'harmony',n:'Hòa Quang Tâm Pháp',skill:'tam',d:'Quan sát cảm xúc và phản ứng có chủ đích.',req:1,steps:'Dành thời gian tĩnh tâm, ghi lại cảm xúc và cách xử lý.'}
  ];
- function renderCultivation(){if(!$('xCultivation'))return;const active=TECH.find(t=>t.id===(X.activeTechnique||'foundation'))||TECH[0];$('xCultRealm').textContent=realmName();$('xCultivation').innerHTML=`<div class="x-grid"><div class="x-stat"><small>Linh khí tích lũy</small><b>${xpTotal().toLocaleString('vi-VN')}</b></div><div class="x-stat"><small>Căn cơ trung bình</small><b>${avgSkills().toFixed(1)} / 6</b></div><div class="x-stat"><small>Buổi tu luyện đã ghi</small><b>${Object.values(X.training).filter(v=>typeof v==='number').reduce((a,b)=>a+b,0)}</b></div><div class="x-stat"><small>Công trạng tông môn</small><b>${X.sect.contribution}</b></div></div><div class="x-panel"><h3>❓ Cách dùng Đạo Tràng</h3><p>1. Làm xong ít nhất một việc ở mục Việc hôm nay.<br>2. Chọn một công pháp bên dưới và thực hành ngoài đời theo hướng dẫn.<br>3. Bấm Ghi nhận đã thực hành hôm nay để lưu buổi tu luyện và nhận 2 công trạng tông môn. Mỗi công pháp chỉ ghi một lần mỗi ngày.</p></div><div class="x-panel"><h3>📜 Chọn công pháp</h3>${TECH.map(t=>{const locked=ri()<t.req;return `<div class="x-choice"><div><b>${t.n}</b><small>${t.d}</small><small class="x-tag">Căn cơ: ${skillName(t.skill)} · Đã thực hành ${X.training[t.id]||0} lần</small></div><button class="x-btn ${active.id===t.id?'primary':'ghost'}" ${locked?'disabled':''} onclick="xCultSelect('${t.id}')">${locked?'Cần cảnh giới cao hơn':active.id===t.id?'Đang chọn':'Chọn'}</button></div>`}).join('')}</div><div class="x-panel"><h3>🧘 ${active.n}</h3><p>${active.steps}</p><div class="x-note">Điều kiện ghi nhận: hoàn thành ít nhất một hoạt động thực tế trong ngày. Mỗi pháp môn ghi nhận tối đa một lần/ngày.</div><div class="x-actions"><button class="x-btn primary" onclick="xCultPractice()">Ghi nhận đã thực hành hôm nay</button></div></div><div class="x-panel"><h3>⚖️ Cân bằng căn cơ</h3>${SKILLS.map(k=>`<div class="x-herb-row"><span>${k.e} ${k.n}</span><b>${skillLevel(k.id)} / 6</b></div>`).join('')}</div>`;}
+ function renderCultivation(){if(!$('xCultivation'))return;const active=TECH.find(t=>t.id===(X.activeTechnique||'foundation'))||TECH[0];$('xCultRealm').textContent=realmName();$('xCultivation').innerHTML=`<div class="x-grid"><div class="x-stat"><small>Linh khí tích lũy</small><b>${xpTotal().toLocaleString('vi-VN')}</b></div><div class="x-stat"><small>Căn cơ trung bình</small><b>${avgSkills().toFixed(1)} / 6</b></div><div class="x-stat"><small>Buổi tu luyện đã ghi</small><b>${Object.values(X.training).filter(v=>typeof v==='number').reduce((a,b)=>a+b,0)}</b></div><div class="x-stat"><small>Công trạng tông môn</small><b>${X.sect.contribution}</b></div></div><div class="x-panel"><h3>❓ Cách dùng Đạo Tràng</h3><p>1. Làm xong ít nhất một việc ở mục TO DO LIST.<br>2. Chọn một công pháp bên dưới và thực hành ngoài đời theo hướng dẫn.<br>3. Bấm Ghi nhận đã thực hành hôm nay để lưu buổi tu luyện và nhận 2 công trạng tông môn. Mỗi công pháp chỉ ghi một lần mỗi ngày.</p></div><div class="x-panel"><h3>📜 Chọn công pháp</h3>${TECH.map(t=>{const locked=ri()<t.req;return `<div class="x-choice"><div><b>${t.n}</b><small>${t.d}</small><small class="x-tag">Căn cơ: ${skillName(t.skill)} · Đã thực hành ${X.training[t.id]||0} lần</small></div><button class="x-btn ${active.id===t.id?'primary':'ghost'}" ${locked?'disabled':''} onclick="xCultSelect('${t.id}')">${locked?'Cần cảnh giới cao hơn':active.id===t.id?'Đang chọn':'Chọn'}</button></div>`}).join('')}</div><div class="x-panel"><h3>🧘 ${active.n}</h3><p>${active.steps}</p><div class="x-note">Điều kiện ghi nhận: hoàn thành ít nhất một hoạt động thực tế trong ngày. Mỗi pháp môn ghi nhận tối đa một lần/ngày.</div><div class="x-actions"><button class="x-btn primary" onclick="xCultPractice()">Ghi nhận đã thực hành hôm nay</button></div></div><div class="x-panel"><h3>⚖️ Cân bằng căn cơ</h3>${SKILLS.map(k=>`<div class="x-herb-row"><span>${k.e} ${k.n}</span><b>${skillLevel(k.id)} / 6</b></div>`).join('')}</div>`;}
  function renderWorld(){if(!$('xWorldMap'))return;const level=ri();$('xWorldMeta').innerHTML=`<span>⚔ ${realmName()}</span><span>✨ ${xpTotal()} linh khí</span>`;$('xWorldMap').innerHTML=REGIONS.map(r=>{const open=level>=r.need;return `<article class="x-region ${open?'':'locked'}"><div class="x-emoji">${r.e}</div><h3>${r.n}</h3><small>${r.d}</small><div class="x-state">${open?'✦ Đã khai mở':'🔒 Cần '+REALMS[r.need]?.[0]}</div><div class="x-actions"><button class="x-btn ${open?'primary':'ghost'}" ${open?'':'disabled'} onclick="xGo('${r.go}')">${open?'Tiến vào':'Chưa đủ cảnh giới'}</button></div></article>`}).join('');$('xWorldLog').innerHTML=X.logs.length?X.logs.slice(0,10).map(l=>`<div class="x-log-item"><b>${escX(l.date)}</b> · ${escX(l.text)}</div>`).join(''):'<div class="muted small">Hành trình của bạn sẽ được ghi lại tại đây.</div>';}
  ;
  
@@ -1089,19 +1100,56 @@ const inp=(k,v,t='number')=>`<input type="${t}" step="any" data-k="${k}" value="
 const pct=i=>{const r=L.kr[i]||{};if([r.a,r.b,r.c].some(x=>x===''||x==null)||+r.a===+r.b)return null;return Math.max(0,Math.min(100,Math.round((r.c-r.a)/(r.b-r.a)*100)))};
 const bar=p=>p==null?'<small>Chưa đặt chỉ tiêu</small>':`<progress max="100" value="${p}"></progress> ${p}%`;
 const money=n=>Number(n||0).toLocaleString('vi-VN')+' đ';
+const DEF=[['h:sm','h:st','h:cn','h:an','h:nuoc','h:ngu'],['h:tap','h:xa','h:plank','h:an','h:nuoc'],CHORES.map(c=>'c:'+c[0]),['h:doc','h:hoc'],[],['h:tt'],[],[],['h:ngu'],[]];
+const ITEMS=[...HABITS.map(h=>['h:'+h[0],h[1]]),['h:xa','Đu xà'],['h:plank','Plank'],...CHORES.map(c=>['c:'+c[0],c[1]])];
+const links=i=>(L.link||{})[i]||DEF[i]||[];
+const iso=n=>new Date(n*864e5).toISOString().slice(0,10),num=k=>Date.parse(k)/864e5;
+function score(key,n){const t=key.slice(0,1),id=key.slice(2),d=state.days[iso(n)]||{};
+if(t=='h')return id=='xa'||id=='plank'||id=='nuoc'?Math.min(8,d[id]||0)/8:d[id]?1:0;
+const c=CHORES.find(x=>x[0]==id),cy=state.cycles[id]||c[3];for(let k=0;k<cy;k++)if((state.days[iso(n-k)]||{})['c_'+id])return 1;return 0}
+const avg=(K,n)=>K.reduce((a,k)=>a+score(k,n),0)/K.length;
+function auto(i){const K=links(i),end=num(today()),start=num('2027-01-01');if(!K.length)return null;if(end<start)return{p:0,t:0};
+const last=Math.min(end,num('2027-12-31'));let sum=0;for(let n=start;n<=last;n++)sum+=avg(K,n);return{p:Math.round(sum/(last-start+1)*100),t:Math.round(avg(K,end)*100)}}
+const opened=new Set();
+function roadmap(P){const d=state.days[day]||{};
+return `<div class="c">Hôm nay đã làm ${HABITS.filter(h=>completed(d,h[0])).length}/${HABITS.length} việc<br>Tháng này: ${$(P.themes[+day.slice(5,7)-1]||'chưa đặt chủ đề')}</div>`+P.goals.map((g,i)=>{const r=L.kr[i]||{},a=auto(i),K=links(i);
+return `<div class="c"><b>${i+1}. ${$(g.o)}</b><br><small>${$(g.why.join(' · '))}</small><br>${a?`${bar(a.p)}<br><small>Tự tính · hôm nay đạt ${a.t}%</small>`:bar(pct(i))}
+<details data-g="${i}" ${opened.has(i)?'open':''}><summary style="cursor:pointer;padding:6px 0">${a?'Đổi việc liên kết':'Nhập chỉ tiêu hoặc liên kết việc'}</summary>
+${a?'':`<p>Chỉ tiêu ${inp(`kr.${i}.n`,r.n,'text')}</p>Xuất phát ${inp(`kr.${i}.a`,r.a)} Đích ${inp(`kr.${i}.b`,r.b)} Hiện tại ${inp(`kr.${i}.c`,r.c)}`}
+<div>${ITEMS.map(([k,n])=>`<label style="display:inline-block;padding:4px 10px 4px 0"><input type="checkbox" data-l="${i}|${k}" ${K.includes(k)?'checked':''}> ${$(n)}</label>`).join('')}</div></details></div>`}).join('')}
 function view(){const P=L.plan;
 if(tab==4)return '<div class="c">'+((state.books||[]).map(b=>'📖 '+$(b.title||b.name||b.ten)).join('<br>')||'Chưa có sách.')+'</div><p>Thêm sách ở Tàng Kinh Các của trang chính.</p>';
 if(tab==5){const m=day.slice(0,7);return `<div class="c">Nhật ký ngày ${$(day)}<textarea data-k="notes.${day}">${$(L.notes[day])}</textarea></div><div class="c">Tổng kết tháng ${m}<textarea data-k="notes.${m}">${$(L.notes[m])}</textarea></div>`}
 if(!P)return '<div class="c">Bấm <b>Nhập kế hoạch</b> và chọn file ke-hoach-2027.json.</div>';
-if(tab==0){const t=L.ticks[day]||{};return `<div class="c">Hôm nay đã làm ${Object.values(t).filter(Boolean).length}/${P.habits.length} thói quen<br>Tháng này: ${$(P.themes[+day.slice(5,7)-1]||'chưa đặt chủ đề')}</div>`+P.goals.map((g,i)=>`<div class="c">${i+1}. ${$(g.o)}<br>${bar(pct(i))}</div>`).join('')}
-if(tab==1){const t=L.ticks[day]||{},h=L.hours[day]||{};return '<div class="c">'+P.habits.map((n,i)=>`<label style="display:block;padding:6px"><input type="checkbox" data-k="ticks.${day}.${i}" ${t[i]?'checked':''}> ${$(n)}</label>`).join('')+'</div><div class="c">Giờ đầu tư'+P.groups.map((n,i)=>`<p>${$(n)} ${inp(`hours.${day}.${i}`,h[i])}</p>`).join('')+'</div>'}
-if(tab==2)return P.goals.map((g,i)=>{const r=L.kr[i]||{};return `<div class="c"><b>${$(g.o)}</b><br><small>${$(g.why.join(' · '))}</small><p>Chỉ tiêu ${inp(`kr.${i}.n`,r.n,'text')}</p>Xuất phát ${inp(`kr.${i}.a`,r.a)} Đích ${inp(`kr.${i}.b`,r.b)} Hiện tại ${inp(`kr.${i}.c`,r.c)}<br>${bar(pct(i))}</div>`}).join('');
+if(tab==0)return roadmap(P);
 const m=+day.slice(5,7)-1,f=L.fin[day.slice(0,7)]||{};return `<div class="c">Tháng ${m+1}/${day.slice(0,4)}</div>`+[['thu','Thu nhập'],['chi','Chi tiêu'],['tk','Tiết kiệm'],['no','Trả nợ']].map(([k,n])=>`<div class="c">${n}<br>Kế hoạch: ${money(P.budget[k][m])}<br>Thực tế: ${inp(`fin.${day.slice(0,7)}.${k}`,f[k])}</div>`).join('')}
-function draw(){box.innerHTML=`<div><button data-a="x">← Về game</button> <label class="f">Nhập kế hoạch<input type="file" accept=".json" hidden></label> <input type="date" data-a="d" value="${day}"><nav>${TABS.map((n,i)=>`<button data-t="${i}" class="${i==tab?'on':''}">${n}</button>`).join('')}</nav>${view()}</div>`}
+const hoursBox=document.getElementById('todoHours');
+function todoHours(){const h=L.hours[selected]||{},G=L.plan?.groups||['Sách & khóa học','Kỹ năng / nghề nghiệp','Sức khỏe & thể chất','Tiếng Anh','Bơi lội','Tập gym','Boxing'];
+hoursBox.innerHTML='<h3 style="margin:20px 0 4px">⏳ Giờ đầu tư</h3>'+G.map((n,i)=>`<label class="habit"><b>${$(n)}</b><input type="number" min="0" max="24" step="0.25" inputmode="decimal" data-i="${i}" value="${$(h[i])}" style="width:90px;padding:8px;border-radius:8px;border:1px solid var(--line);background:#111d17;color:var(--ink)"></label>`).join('')}
+hoursBox.onchange=e=>{(L.hours[selected]??={})[e.target.dataset.i]=e.target.value;save()};
+document.getElementById('date').addEventListener('change',todoHours);addEventListener('hashchange',todoHours);todoHours();
+function draw(){box.innerHTML=`<div><button data-a="x">← Về game</button> <label class="f">Nhập kế hoạch<input type="file" accept=".json" hidden></label> <input type="date" data-a="d" value="${day}"><nav>${TABS.map((n,i)=>i==1||i==2?'':`<button data-t="${i}" class="${i==tab?'on':''}">${n}</button>`).join('')}</nav>${view()}</div>`}
 box.onclick=e=>{const d=e.target.dataset;if(d.a=='x')box.style.display='none';if(d.t){tab=+d.t;draw()}};
 box.onchange=e=>{const el=e.target;
 if(el.type=='file'){el.files[0].text().then(t=>{const p=JSON.parse(t);if(!p.goals||!p.budget)throw 0;L.plan=p;save();draw()}).catch(()=>alert('File kế hoạch không đọc được.'));return}
 if(el.dataset.a=='d'){day=el.value||day;draw();return}
-if(!el.dataset.k)return;const k=el.dataset.k.split('.');let o=L;while(k.length>1)o=o[k.shift()]??=({});o[k[0]]=el.type=='checkbox'?el.checked:el.value;save();if(el.type!='textarea')draw()};
+if(el.dataset.l){const [i,key]=el.dataset.l.split('|'),K=links(+i).filter(x=>x!==key);if(el.checked)K.push(key);(L.link??={})[i]=K;opened.add(+i);save();draw();return}
+if(!el.dataset.k)return;const g=el.closest('details[data-g]');if(g)opened.add(+g.dataset.g);const k=el.dataset.k.split('.');let o=L;while(k.length>1)o=o[k.shift()]??=({});o[k[0]]=el.type=='checkbox'?el.checked:el.value;save();if(el.type!='textarea')draw()};
 })();</script>
+<script>
+(function(){
+ const P=["Ngoại hình","Thể chất","Không gian sống","Tri thức","Giao tiếp","Sự nghiệp","Tài chính","Tài chính quốc tế","Tinh thần","Quan hệ"];
+ const $=id=>document.getElementById(id),list=$("lsList");
+ const label=v=>v==null?"Chưa cập nhật":v+"%";
+ function days(){const n=Math.floor((Date.parse(today())-Date.parse("2027-01-01"))/864e5)+1,d=Math.min(365,Math.max(0,n));
+  $("lsDay").textContent=d+"/365";$("lsDayText").textContent=n<1?"Chưa bắt đầu":n>365?"Đã hết năm 2027":"Ngày thứ "+d}
+ list.innerHTML=P.map((name,i)=>{const v=(state.life2027||{})[i];return `<details class="ls-row"><summary><span class="muted">${i+1}</span><div><b>${name}</b><div class="bar"><span style="width:${v||0}%"></span></div></div><output>${label(v)}</output></summary><input type="range" min="0" max="100" step="5" value="${v||0}" data-i="${i}" aria-label="Tiến độ ${name}"></details>`}).join("");
+ function update(e){const t=e.target,row=t.closest(".ls-row"),v=Number(t.value);
+  row.querySelector("output").textContent=label(v);row.querySelector(".bar span").style.width=v+"%";
+  (state.life2027=state.life2027||{})[t.dataset.i]=v}
+ list.addEventListener("input",update);
+ list.addEventListener("change",e=>{update(e);save()});
+ addEventListener("hashchange",days);days();
+})();
+</script>
 </body></html>
