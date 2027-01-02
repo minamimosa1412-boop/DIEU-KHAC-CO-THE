@@ -1138,9 +1138,19 @@ ${S.map(([j,x])=>line($(x.n),+x.p||0)+`<p>Tên ${inp(`sub.${i}.${j}.n`,x.n,'text
 ${a?'':`<p>Chỉ tiêu ${inp(`kr.${i}.n`,r.n,'text')} Xuất phát ${inp(`kr.${i}.a`,r.a)} Đích ${inp(`kr.${i}.b`,r.b)} Hiện tại ${inp(`kr.${i}.c`,r.c)}</p>`}
 <div><b>Việc liên kết</b></div>${ITEMS.map(([k,t])=>`<label class="ls-link"><input type="checkbox" data-l="${i}|${k}" ${K.includes(k)?'checked':''}> ${$(t)}</label>`).join('')}</details></div>`}).join('');
 el('lsSum').innerHTML=summary()}
+const planInput=(k,v)=>`<input type="text" inputmode="numeric" autocomplete="off" aria-label="Kế hoạch" placeholder="Nhập số" data-plan="${k}" value="${v===''?'':vnd(v)}" style="width:130px">`;
+const planText=(k,v)=>`<button type="button" data-edit="${k}" title="Bấm để sửa" style="background:none;border:0;padding:4px;color:var(--ink);font:inherit;font-size:14px;cursor:pointer">${money(v)}</button>`;
+const planValue=k=>L.budget?.[selected.slice(0,7)]?.[k]??L.plan?.budget?.[k]?.[+selected.slice(5,7)-1]??'';
+const fin=document.getElementById('finBox');
+fin.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;const p=b.parentElement,k=b.dataset.edit;b.outerHTML=planInput(k,planValue(k));const i=p.querySelector('[data-plan]');i.focus();i.select()});
+fin.addEventListener('input',e=>{if(e.target.dataset.plan)fmtInput(e.target)});
+fin.addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+fin.addEventListener('focusout',e=>{const t=e.target,k=t.dataset.plan;if(!k)return;const d=t.value.replace(/\D/g,''),mk=selected.slice(0,7);
+if(d!==String(planValue(k))){((L.budget??={})[mk]??={})[k]=d===''?undefined:Number(d);save()}
+const v=planValue(k);if(v!=='')t.outerHTML=planText(k,v)});
 function finance(){const P=L.plan,mk=selected.slice(0,7),m=+selected.slice(5,7)-1,T={thu:0,chi:0,tk:0,no:0};
 for(const x of state.tokien?.log||[]){if(!x.d.startsWith(mk))continue;const t=x.t||(x.a<0?'chi':'thu');if(t in T)T[t]+=Math.abs(x.a)}
-el('finBox').innerHTML=`<h3>💰 Tài nguyên · tháng ${m+1}/${selected.slice(0,4)}</h3>`+[['thu','Thu nhập'],['chi','Chi tiêu'],['tk','Tiết kiệm'],['no','Trả nợ']].map(([k,n])=>{const v=L.budget?.[mk]?.[k]??P?.budget?.[k]?.[m]??'';return `<div class="habit"><span><b>${n}</b><small>Kế hoạch ${inp(`budget.${mk}.${k}`,v)} ${v===''?'':money(v)}</small></span><b style="color:var(--jade);white-space:nowrap">${money(T[k])}</b></div>`}).join('')+'<small class="sub">Số xanh là thực tế, tự cộng từ bốn kho bên dưới.</small>'}
+el('finBox').innerHTML=`<h3>💰 Tài nguyên · tháng ${m+1}/${selected.slice(0,4)}</h3>`+[['thu','Thu nhập'],['chi','Chi tiêu'],['tk','Tiết kiệm'],['no','Trả nợ']].map(([k,n])=>{const v=L.budget?.[mk]?.[k]??P?.budget?.[k]?.[m]??'';return `<div class="habit"><span><b>${n}</b><small>Kế hoạch ${v===''?planInput(k,v):planText(k,v)}</small></span><b style="color:var(--jade);white-space:nowrap">${money(T[k])}</b></div>`}).join('')+'<small class="sub">Số xanh là thực tế, tự cộng từ bốn kho bên dưới.</small>'}
 function journal(){const mk=selected.slice(0,7);
 el('noteBox').innerHTML='<h3>☯️ Thiên đạo</h3>'+[[selected,'Nhật ký ngày '+selected],[mk,'Tổng kết tháng '+mk]].map(([k,n])=>`<label>${n}<textarea data-k="notes.${k}">${$(L.notes[k])}</textarea></label>`).join('')}
 function all(){pillars();finance();journal()}
