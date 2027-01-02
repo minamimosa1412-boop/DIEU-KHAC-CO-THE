@@ -1054,9 +1054,11 @@ requestAnimationFrame(draw);
 (function(){
 const g=document.getElementById("granary");if(!g)return;
 const KHO=[["thach","💎","Kho linh thạch"],["traicay","🍎","Kho trái cây"],["thao","🌿","Kho linh thảo"],["thoc","🌾","Kho thóc"]];
+const NOTE={thach:"Tiền trong tài khoản",traicay:"Tiền bỏ ống",thoc:"Tiền mặt",thao:"Tiền đầu tư"},LOAI={thu:"Thu nhập",chi:"Chi tiêu",tk:"Tiết kiệm",no:"Trả nợ",ck:"Chuyển kho"};let loai="thu";
+const signed=(t,a)=>t==="chi"||t==="no"?-Math.abs(a):t==="tk"?Math.abs(a):a;
 const box=document.createElement("div");box.id="khobox";g.parentElement.appendChild(box);g.style.display="none";const sub=g.parentElement.querySelector(".sub");if(sub)sub.style.display="none";
 box.innerHTML=`<style>#khobox{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}#khobox .ic{min-height:58px;font-size:16px;font-weight:700;background:#242424;color:#fff;border:0;border-radius:16px}#khobox .ic[aria-expanded=true]{outline:2px solid var(--gold)}#kpanel{background:#fff;color:#111;border:1px solid #111;min-width:0}#kpanel[hidden]{display:none}#kpanel h4{margin:0;padding:9px 4px;border-bottom:1px solid #111;text-align:center;font-weight:400;text-transform:uppercase}#krows{max-height:444px;overflow-y:auto}#kpanel .row{border-bottom:1px solid #111;height:37px;display:flex;align-items:center;justify-content:center}#kpanel input{width:100%;height:100%;border:0;border-radius:0;background:#fff;color:#111;text-align:center;font-size:17px;padding:0}#kpanel input:focus{background:#fffde7}#ksum{font-weight:700;background:#dcedc8}#kpanel #ksum input{background:transparent;font-weight:700}#kmsg{text-align:center;font-size:13px;color:#b00020}</style>
-${KHO.map(([k,e,t],i)=>`<button type="button" class="ic" data-k="${k}" aria-expanded="false" style="grid-row:${i<2?1:3};grid-column:${i%2+1}">${e} ${t}</button>`).join("")}
+${KHO.map(([k,e,t],i)=>`<button type="button" class="ic" data-k="${k}" aria-expanded="false" style="grid-row:${i<2?1:3};grid-column:${i%2+1}">${e} ${t}<small style="display:block;font-weight:400;opacity:.75">${NOTE[k]}</small></button>`).join("")}
 <div id="kpanel" hidden></div>`;
 const panel=box.querySelector("#kpanel"),$=id=>panel.querySelector("#"+id);
 let cur="";
@@ -1072,18 +1074,18 @@ function render(){
  const i=KHO.findIndex(x=>x[0]===cur),L=list(cur);
  // bảng nằm ngay dưới nút đang chọn
  panel.style.gridRow=i<2?2:4;panel.style.gridColumn=i%2+1;
- const cell=(val,id,t)=>`<div class="row"><input inputmode="numeric" autocomplete="off" aria-label="Số tiền" title="${t}" data-id="${id}" value="${val}"></div>`;
+ const cell=(val,id,t,tag="")=>`<div class="row"><small style="padding-left:6px;white-space:nowrap">${tag}</small><input inputmode="numeric" autocomplete="off" aria-label="Số tiền" title="${t}" data-id="${id}" value="${val}"></div>`;
  const empty=Math.max(1,8-L.length);
- panel.innerHTML=`<div id="krows">${L.map(e=>cell(vnd(e.a),e.id,"Khoản hôm nay")).join("")}${cell("","","").repeat(empty)}</div><div class="row" id="ksum"><span style="padding-left:8px;white-space:nowrap">ĐANG CÓ</span><input id="ktotal" inputmode="numeric" autocomplete="off" aria-label="Số đang có trong kho" title="Bấm để sửa số đang có" value="${vnd(bal(cur))}"></div><div id="kmsg" role="status"></div>`;
+ panel.innerHTML=`<div class="row"><select id="kloai" aria-label="Loại khoản mới" style="width:100%;height:100%;border:0">${Object.entries(LOAI).map(([v,n])=>`<option value="${v}" ${v===loai?"selected":""}>${n}</option>`).join("")}</select></div><div id="krows">${L.map(e=>cell(vnd(e.a),e.id,"Khoản hôm nay",LOAI[e.t||(e.a<0?"chi":"thu")])).join("")}${cell("","","").repeat(empty)}</div><div class="row" id="ksum"><span style="padding-left:8px;white-space:nowrap">ĐANG CÓ</span><input id="ktotal" inputmode="numeric" autocomplete="off" aria-label="Số đang có trong kho" title="Bấm để sửa số đang có" value="${vnd(bal(cur))}"></div><div id="kmsg" role="status"></div>`;
  const f=panel.querySelector('input[data-id=""]');$("krows").scrollTop=Math.max(0,f.offsetTop-$("krows").offsetTop-370)}
 box.addEventListener("click",e=>{const b=e.target.closest(".ic");if(!b)return;cur=cur===b.dataset.k?"":b.dataset.k;render()});
-panel.addEventListener("input",e=>{const el=e.target,n=el.value.replace(/\D/g,"");el.value=(el.value.trim()[0]==="-"?"-":"")+(n?vnd(Number(n)):"")});
-panel.addEventListener("change",e=>{const el=e.target;if(el.id==="ktotal"){const q=data(),v=Math.max(0,parse(el.value)||0);q[cur]=v;if(!v)q.log=q.log.filter(x=>!(x.k===cur&&x.d===today()));save();finSummary();render();return}const a=parse(el.value),id=Number(el.dataset.id),q=data(),old=id?q.log.find(x=>x.id===id):null;
+panel.addEventListener("input",e=>{const el=e.target;if(el.tagName==="SELECT")return;const n=el.value.replace(/\D/g,"");el.value=(el.value.trim()[0]==="-"?"-":"")+(n?vnd(Number(n)):"")});
+panel.addEventListener("change",e=>{const el=e.target;if(el.id==="kloai"){loai=el.value;return}if(el.id==="ktotal"){const q=data(),v=Math.max(0,parse(el.value)||0);q[cur]=v;if(!v)q.log=q.log.filter(x=>!(x.k===cur&&x.d===today()));save();finSummary();render();document.dispatchEvent(new Event("kho"));return}const id=Number(el.dataset.id),q=data(),old=id?q.log.find(x=>x.id===id):null;let t=old?old.t||(old.a<0?"chi":"thu"):loai;const raw=parse(el.value)||0;if(t==="thu"&&raw<0)t="chi";const a=signed(t,raw);
  if(!a&&!old)return;
  if(q[cur]+a-(old?old.a:0)<0){render();$("kmsg").textContent="Kho chỉ còn "+vnd(q[cur])+" đ.";return}
  q[cur]=Math.max(0,q[cur]+a-(old?old.a:0));
- if(!old)q.log.push({id:Date.now(),d:today(),k:cur,a});else if(a)old.a=a;else q.log=q.log.filter(x=>x!==old);
- save();finSummary();render();if(!old){const n=panel.querySelector('input[data-id=""]');n.focus()}});
+ if(!old)q.log.push({id:Date.now(),d:today(),k:cur,a,t});else if(a){old.a=a;old.t=t}else q.log=q.log.filter(x=>x!==old);
+ save();finSummary();render();document.dispatchEvent(new Event("kho"));if(!old){const n=panel.querySelector('input[data-id=""]');n.focus()}});
 // qua ngày mới thì bảng tự làm trống, kể cả khi app đang mở
 let ngay=today();setInterval(()=>{if(today()!==ngay){ngay=today();render()}},30000);
 panel.addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
@@ -1136,8 +1138,9 @@ ${S.map(([j,x])=>line($(x.n),+x.p||0)+`<p>Tên ${inp(`sub.${i}.${j}.n`,x.n,'text
 ${a?'':`<p>Chỉ tiêu ${inp(`kr.${i}.n`,r.n,'text')} Xuất phát ${inp(`kr.${i}.a`,r.a)} Đích ${inp(`kr.${i}.b`,r.b)} Hiện tại ${inp(`kr.${i}.c`,r.c)}</p>`}
 <div><b>Việc liên kết</b></div>${ITEMS.map(([k,t])=>`<label class="ls-link"><input type="checkbox" data-l="${i}|${k}" ${K.includes(k)?'checked':''}> ${$(t)}</label>`).join('')}</details></div>`}).join('');
 el('lsSum').innerHTML=summary()}
-function finance(){const P=L.plan,mk=selected.slice(0,7),m=+selected.slice(5,7)-1,f=L.fin[mk]||{};
-el('finBox').innerHTML=`<h3>💰 Tài nguyên · tháng ${m+1}/${selected.slice(0,4)}</h3>`+[['thu','Thu nhập'],['chi','Chi tiêu'],['tk','Tiết kiệm'],['no','Trả nợ']].map(([k,n])=>`<label class="habit"><span><b>${n}</b><small>Kế hoạch: ${P?money(P.budget?.[k]?.[m]):'chưa nhập'}</small></span><span>Thực tế ${inp(`fin.${mk}.${k}`,f[k])}</span></label>`).join('')}
+function finance(){const P=L.plan,mk=selected.slice(0,7),m=+selected.slice(5,7)-1,T={thu:0,chi:0,tk:0,no:0};
+for(const x of state.tokien?.log||[]){if(!x.d.startsWith(mk))continue;const t=x.t||(x.a<0?'chi':'thu');if(t in T)T[t]+=Math.abs(x.a)}
+el('finBox').innerHTML=`<h3>💰 Tài nguyên · tháng ${m+1}/${selected.slice(0,4)}</h3>`+[['thu','Thu nhập'],['chi','Chi tiêu'],['tk','Tiết kiệm'],['no','Trả nợ']].map(([k,n])=>{const v=L.budget?.[mk]?.[k]??P?.budget?.[k]?.[m]??'';return `<div class="habit"><span><b>${n}</b><small>Kế hoạch ${inp(`budget.${mk}.${k}`,v)} ${v===''?'':money(v)}</small></span><b style="color:var(--jade);white-space:nowrap">${money(T[k])}</b></div>`}).join('')+'<small class="sub">Số xanh là thực tế, tự cộng từ bốn kho bên dưới.</small>'}
 function journal(){const mk=selected.slice(0,7);
 el('noteBox').innerHTML='<h3>☯️ Thiên đạo</h3>'+[[selected,'Nhật ký ngày '+selected],[mk,'Tổng kết tháng '+mk]].map(([k,n])=>`<label>${n}<textarea data-k="notes.${k}">${$(L.notes[k])}</textarea></label>`).join('')}
 function all(){pillars();finance();journal()}
@@ -1153,6 +1156,6 @@ hoursBox.innerHTML='<h3 style="margin:20px 0 4px">⏳ Giờ đầu tư</h3>'+G.m
 hoursBox.onchange=e=>{(L.hours[selected]??={})[e.target.dataset.i]=e.target.value;save()};
 document.getElementById('date').addEventListener('change',todoHours);addEventListener('hashchange',todoHours);todoHours();
 document.querySelectorAll('[data-page="lifestyle"],#finBox,#noteBox').forEach(x=>x.addEventListener('change',change));
-el('date').addEventListener('change',all);addEventListener('hashchange',all);all();
+el('date').addEventListener('change',all);document.addEventListener('kho',finance);document.getElementById('khobox')?.before(el('finBox'));addEventListener('hashchange',all);all();
 })();</script>
 </body></html>
