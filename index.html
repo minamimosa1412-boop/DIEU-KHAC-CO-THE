@@ -197,7 +197,7 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
    <h2>🐜 Tổ kiến — hầm dự trữ</h2>
    <div class="sub">Mỗi mẩu mồi bạn tha về được cất vào một ngăn riêng, như kiến chuẩn bị qua mùa đông.</div>
    <div id="granary"></div>
-  </section>
+  <div id="finBox"></div></section>
   <section class="card" data-page="pet"><div id="petHost"></div><div id="petStrategy"></div><div id="petDeep"></div></section>
  </div>
 
@@ -254,7 +254,7 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
 </section>
 <section class="card" id="panel-month" data-page="month">
  <h2>📅 Ba mươi ngày qua</h2><div id="monthstats"></div>
-</section>
+<div id="noteBox"></div></section>
 <section class="card" id="panel-year" data-page="year">
  <h2>📈 Một năm đã qua</h2>
  <div class="actions" style="margin-bottom:10px"><button class="btn" id="prevYear">‹ Năm trước</button><b id="yearLabel"></b><button class="btn" id="nextYear">Năm sau ›</button></div>
@@ -293,13 +293,13 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
 <section class="card" data-page="lifestyle">
 <style>
 #lsHead{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 20px}#lsHead b{display:block;font-size:24px;color:var(--gold)}
-.ls-row{border-bottom:1px solid #ffffff12}.ls-row summary{display:grid;grid-template-columns:22px 1fr 96px;gap:10px;align-items:center;padding:10px 0;cursor:pointer;list-style:none}
-.ls-row summary::-webkit-details-marker{display:none}.ls-row .bar span{display:block;height:100%;background:var(--jade)}
-.ls-row output{font-size:12px;color:var(--muted);text-align:right}.ls-row input{width:100%;margin:0 0 12px;accent-color:var(--jade)}
+.ls-row{border-bottom:1px solid #ffffff12;padding:10px 0}.ls-top{display:flex;justify-content:space-between;gap:8px}.ls-row .bar span{display:block;height:100%;background:var(--jade)}
+.ls-row small{display:block;color:var(--muted)}.ls-row summary{cursor:pointer;padding:6px 0}.ls-link{display:inline-block;padding:4px 10px 4px 0}
+[data-page="lifestyle"] input:not([type=checkbox]),#finBox input,#noteBox textarea{background:#111d17;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;width:90px}#noteBox textarea{display:block;width:100%;box-sizing:border-box;min-height:90px;margin:4px 0 12px}
 </style>
 <h2>LIFE STYLE 2027</h2><div class="sub">Hành trình kiến tạo phiên bản tốt hơn của chính mình</div>
 <div id="lsHead"><div>Thời gian năm<b id="lsDay"></b><span class="sub" id="lsDayText"></span></div><div>Mục tiêu cuộc sống<b>10</b><span class="sub">Trụ cột phát triển</span></div></div>
-<h3>10 trụ cột phát triển</h3><div id="lsList"></div>
+<p><label class="btn">Nhập kế hoạch<input type="file" accept=".json" hidden></label></p><div class="sub" id="lsTheme"></div><h3>10 trụ cột phát triển</h3><div id="lsList"></div>
 </section>
 </main>
 <script>
@@ -1089,13 +1089,6 @@ panel.addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
 <script>(function(){
 const $=(h)=>String(h??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=state.life=Object.assign({plan:null,cur:{},kr:{},ticks:{},hours:{},fin:{},notes:{}},state.life);
-const TABS=['Đạo đồ','Tu luyện','Mục tiêu','Tài nguyên','Tàng Kinh Các','Thiên đạo'];
-let tab=0,day=new Date().toLocaleDateString('sv-SE');
-const css=document.createElement('style');css.textContent='#lifeBtn{position:fixed;left:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:99998;padding:10px 14px;border-radius:20px;border:1px solid #c9a95c;background:#14241c;color:#f1e4bd}#life{position:fixed;inset:0;z-index:100000;overflow:auto;background:#101b16;color:#e8eee9;padding:calc(12px + env(safe-area-inset-top)) 12px 60px;font:15px sans-serif;display:none}#life>div{max-width:720px;margin:auto}#life nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#life button,#life input,#life textarea,#life .f{background:#1c3027;color:inherit;border:1px solid #5a7a62;border-radius:8px;padding:8px;font:inherit}#life .on{background:#c9a95c;color:#14241c}#life .c{border:1px solid #38513f;border-radius:12px;padding:10px;margin:8px 0}#life input[type=number]{width:110px}#life textarea{width:100%;box-sizing:border-box;min-height:90px}#life progress{width:100%}';
-document.head.append(css);
-const btn=document.createElement('button');btn.id='lifeBtn';btn.textContent='🗺️ Life Style 2027';
-const box=document.createElement('div');box.id='life';document.body.append(btn,box);
-btn.onclick=()=>{box.style.display='block';draw()};
 const inp=(k,v,t='number')=>`<input type="${t}" step="any" data-k="${k}" value="${$(v)}">`;
 const pct=i=>{const r=L.kr[i]||{};if([r.a,r.b,r.c].some(x=>x===''||x==null)||+r.a===+r.b)return null;return Math.max(0,Math.min(100,Math.round((r.c-r.a)/(r.b-r.a)*100)))};
 const bar=p=>p==null?'<small>Chưa đặt chỉ tiêu</small>':`<progress max="100" value="${p}"></progress> ${p}%`;
@@ -1111,45 +1104,33 @@ const avg=(K,n)=>K.reduce((a,k)=>a+score(k,n),0)/K.length;
 function auto(i){const K=links(i),end=num(today()),start=num('2027-01-01');if(!K.length)return null;if(end<start)return{p:0,t:0};
 const last=Math.min(end,num('2027-12-31'));let sum=0;for(let n=start;n<=last;n++)sum+=avg(K,n);return{p:Math.round(sum/(last-start+1)*100),t:Math.round(avg(K,end)*100)}}
 const opened=new Set();
-function roadmap(P){const d=state.days[day]||{};
-return `<div class="c">Hôm nay đã làm ${HABITS.filter(h=>completed(d,h[0])).length}/${HABITS.length} việc<br>Tháng này: ${$(P.themes[+day.slice(5,7)-1]||'chưa đặt chủ đề')}</div>`+P.goals.map((g,i)=>{const r=L.kr[i]||{},a=auto(i),K=links(i);
-return `<div class="c"><b>${i+1}. ${$(g.o)}</b><br><small>${$(g.why.join(' · '))}</small><br>${a?`${bar(a.p)}<br><small>Tự tính · hôm nay đạt ${a.t}%</small>`:bar(pct(i))}
-<details data-g="${i}" ${opened.has(i)?'open':''}><summary style="cursor:pointer;padding:6px 0">${a?'Đổi việc liên kết':'Nhập chỉ tiêu hoặc liên kết việc'}</summary>
-${a?'':`<p>Chỉ tiêu ${inp(`kr.${i}.n`,r.n,'text')}</p>Xuất phát ${inp(`kr.${i}.a`,r.a)} Đích ${inp(`kr.${i}.b`,r.b)} Hiện tại ${inp(`kr.${i}.c`,r.c)}`}
-<div>${ITEMS.map(([k,n])=>`<label style="display:inline-block;padding:4px 10px 4px 0"><input type="checkbox" data-l="${i}|${k}" ${K.includes(k)?'checked':''}> ${$(n)}</label>`).join('')}</div></details></div>`}).join('')}
-function view(){const P=L.plan;
-if(tab==4)return '<div class="c">'+((state.books||[]).map(b=>'📖 '+$(b.title||b.name||b.ten)).join('<br>')||'Chưa có sách.')+'</div><p>Thêm sách ở Tàng Kinh Các của trang chính.</p>';
-if(tab==5){const m=day.slice(0,7);return `<div class="c">Nhật ký ngày ${$(day)}<textarea data-k="notes.${day}">${$(L.notes[day])}</textarea></div><div class="c">Tổng kết tháng ${m}<textarea data-k="notes.${m}">${$(L.notes[m])}</textarea></div>`}
-if(!P)return '<div class="c">Bấm <b>Nhập kế hoạch</b> và chọn file ke-hoach-2027.json.</div>';
-if(tab==0)return roadmap(P);
-const m=+day.slice(5,7)-1,f=L.fin[day.slice(0,7)]||{};return `<div class="c">Tháng ${m+1}/${day.slice(0,4)}</div>`+[['thu','Thu nhập'],['chi','Chi tiêu'],['tk','Tiết kiệm'],['no','Trả nợ']].map(([k,n])=>`<div class="c">${n}<br>Kế hoạch: ${money(P.budget[k][m])}<br>Thực tế: ${inp(`fin.${day.slice(0,7)}.${k}`,f[k])}</div>`).join('')}
+const NAMES=["Ngoại hình","Thể chất","Không gian sống","Tri thức","Giao tiếp","Sự nghiệp","Tài chính","Tài chính quốc tế","Tinh thần","Quan hệ"];
+const el=id=>document.getElementById(id);
+function pillars(){const P=L.plan,n=Math.floor(num(today())-num('2027-01-01'))+1,d=Math.min(365,Math.max(0,n));
+el('lsDay').textContent=d+'/365';el('lsDayText').textContent=n<1?'Chưa bắt đầu':n>365?'Đã hết năm 2027':'Ngày thứ '+d;
+el('lsTheme').textContent='Tháng này: '+(P?.themes?.[+today().slice(5,7)-1]||'chưa đặt chủ đề');
+el('lsList').innerHTML=NAMES.map((name,i)=>{const g=P?.goals?.[i],r=L.kr[i]||{},a=auto(i),K=links(i),v=a?a.p:pct(i)??(state.life2027||{})[i]??null;
+return `<div class="ls-row"><div class="ls-top"><b>${i+1}. ${name}</b><span>${v==null?'Chưa cập nhật':v+'%'}</span></div><div class="bar"><span style="width:${v||0}%"></span></div>
+${g?`<div>${$(g.o)}</div><small>${$((g.why||[]).join(' · '))}</small>`:''}${a?`<small>Tự tính · hôm nay đạt ${a.t}%</small>`:''}
+<details data-g="${i}" ${opened.has(i)?'open':''}><summary>${a?'Đổi việc liên kết':'Nhập chỉ tiêu hoặc liên kết việc'}</summary>
+${a?'':`<p>Chỉ tiêu ${inp(`kr.${i}.n`,r.n,'text')} Xuất phát ${inp(`kr.${i}.a`,r.a)} Đích ${inp(`kr.${i}.b`,r.b)} Hiện tại ${inp(`kr.${i}.c`,r.c)}</p>`}
+${ITEMS.map(([k,t])=>`<label class="ls-link"><input type="checkbox" data-l="${i}|${k}" ${K.includes(k)?'checked':''}> ${$(t)}</label>`).join('')}</details></div>`}).join('')}
+function finance(){const P=L.plan,mk=selected.slice(0,7),m=+selected.slice(5,7)-1,f=L.fin[mk]||{};
+el('finBox').innerHTML=`<h3>💰 Tài nguyên · tháng ${m+1}/${selected.slice(0,4)}</h3>`+[['thu','Thu nhập'],['chi','Chi tiêu'],['tk','Tiết kiệm'],['no','Trả nợ']].map(([k,n])=>`<label class="habit"><span><b>${n}</b><small>Kế hoạch: ${P?money(P.budget?.[k]?.[m]):'chưa nhập'}</small></span><span>Thực tế ${inp(`fin.${mk}.${k}`,f[k])}</span></label>`).join('')}
+function journal(){const mk=selected.slice(0,7);
+el('noteBox').innerHTML='<h3>☯️ Thiên đạo</h3>'+[[selected,'Nhật ký ngày '+selected],[mk,'Tổng kết tháng '+mk]].map(([k,n])=>`<label>${n}<textarea data-k="notes.${k}">${$(L.notes[k])}</textarea></label>`).join('')}
+function all(){pillars();finance();journal()}
+function change(e){const t=e.target;
+if(t.type=='file'){t.files[0].text().then(x=>{const p=JSON.parse(x);if(!p.goals||!p.budget)throw 0;L.plan=p;save();all();todoHours()}).catch(()=>message('File kế hoạch không đọc được.'));return}
+if(t.dataset.l){const [i,key]=t.dataset.l.split('|'),K=links(+i).filter(x=>x!==key);if(t.checked)K.push(key);(L.link??={})[i]=K;opened.add(+i);save();pillars();return}
+if(!t.dataset.k)return;const g=t.closest('details[data-g]');if(g)opened.add(+g.dataset.g);
+const k=t.dataset.k.split('.');let o=L;while(k.length>1)o=o[k.shift()]??=({});o[k[0]]=t.value;save();if(g)pillars()}
 const hoursBox=document.getElementById('todoHours');
 function todoHours(){const h=L.hours[selected]||{},G=L.plan?.groups||['Sách & khóa học','Kỹ năng / nghề nghiệp','Sức khỏe & thể chất','Tiếng Anh','Bơi lội','Tập gym','Boxing'];
 hoursBox.innerHTML='<h3 style="margin:20px 0 4px">⏳ Giờ đầu tư</h3>'+G.map((n,i)=>`<label class="habit"><b>${$(n)}</b><input type="number" min="0" max="24" step="0.25" inputmode="decimal" data-i="${i}" value="${$(h[i])}" style="width:90px;padding:8px;border-radius:8px;border:1px solid var(--line);background:#111d17;color:var(--ink)"></label>`).join('')}
 hoursBox.onchange=e=>{(L.hours[selected]??={})[e.target.dataset.i]=e.target.value;save()};
 document.getElementById('date').addEventListener('change',todoHours);addEventListener('hashchange',todoHours);todoHours();
-function draw(){box.innerHTML=`<div><button data-a="x">← Về game</button> <label class="f">Nhập kế hoạch<input type="file" accept=".json" hidden></label> <input type="date" data-a="d" value="${day}"><nav>${TABS.map((n,i)=>i==1||i==2?'':`<button data-t="${i}" class="${i==tab?'on':''}">${n}</button>`).join('')}</nav>${view()}</div>`}
-box.onclick=e=>{const d=e.target.dataset;if(d.a=='x')box.style.display='none';if(d.t){tab=+d.t;draw()}};
-box.onchange=e=>{const el=e.target;
-if(el.type=='file'){el.files[0].text().then(t=>{const p=JSON.parse(t);if(!p.goals||!p.budget)throw 0;L.plan=p;save();draw()}).catch(()=>alert('File kế hoạch không đọc được.'));return}
-if(el.dataset.a=='d'){day=el.value||day;draw();return}
-if(el.dataset.l){const [i,key]=el.dataset.l.split('|'),K=links(+i).filter(x=>x!==key);if(el.checked)K.push(key);(L.link??={})[i]=K;opened.add(+i);save();draw();return}
-if(!el.dataset.k)return;const g=el.closest('details[data-g]');if(g)opened.add(+g.dataset.g);const k=el.dataset.k.split('.');let o=L;while(k.length>1)o=o[k.shift()]??=({});o[k[0]]=el.type=='checkbox'?el.checked:el.value;save();if(el.type!='textarea')draw()};
+document.querySelectorAll('[data-page="lifestyle"],#finBox,#noteBox').forEach(x=>x.addEventListener('change',change));
+el('date').addEventListener('change',all);addEventListener('hashchange',all);all();
 })();</script>
-<script>
-(function(){
- const P=["Ngoại hình","Thể chất","Không gian sống","Tri thức","Giao tiếp","Sự nghiệp","Tài chính","Tài chính quốc tế","Tinh thần","Quan hệ"];
- const $=id=>document.getElementById(id),list=$("lsList");
- const label=v=>v==null?"Chưa cập nhật":v+"%";
- function days(){const n=Math.floor((Date.parse(today())-Date.parse("2027-01-01"))/864e5)+1,d=Math.min(365,Math.max(0,n));
-  $("lsDay").textContent=d+"/365";$("lsDayText").textContent=n<1?"Chưa bắt đầu":n>365?"Đã hết năm 2027":"Ngày thứ "+d}
- list.innerHTML=P.map((name,i)=>{const v=(state.life2027||{})[i];return `<details class="ls-row"><summary><span class="muted">${i+1}</span><div><b>${name}</b><div class="bar"><span style="width:${v||0}%"></span></div></div><output>${label(v)}</output></summary><input type="range" min="0" max="100" step="5" value="${v||0}" data-i="${i}" aria-label="Tiến độ ${name}"></details>`}).join("");
- function update(e){const t=e.target,row=t.closest(".ls-row"),v=Number(t.value);
-  row.querySelector("output").textContent=label(v);row.querySelector(".bar span").style.width=v+"%";
-  (state.life2027=state.life2027||{})[t.dataset.i]=v}
- list.addEventListener("input",update);
- list.addEventListener("change",e=>{update(e);save()});
- addEventListener("hashchange",days);days();
-})();
-</script>
 </body></html>
