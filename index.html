@@ -158,7 +158,7 @@ body.inpage #pages{display:block}body.inpage .layout,body.inpage #realmCard{disp
 <body>
 <main>
 <header class="top">
- <div><h1>Điêu Khắc Bản Thân</h1><div class="sub">V57 · SƠN HÀ ĐẠO ĐỒ · Hành trình từ phàm nhân đến người tu luyện</div></div>
+ <div><h1>Điêu Khắc Bản Thân</h1><div class="sub">V01 Life Style - Phong Cách Sống</div></div>
  <label class="date">Trang nhật ký ngày <input id="date" type="date"></label>
 </header>
 
@@ -1075,4 +1075,33 @@ let ngay=today();setInterval(()=>{if(today()!==ngay){ngay=today();render()}},300
 panel.addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
 })();
 </script>
+<script>(function(){
+const $=(h)=>String(h??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L=state.life=Object.assign({plan:null,cur:{},kr:{},ticks:{},hours:{},fin:{},notes:{}},state.life);
+const TABS=['Đạo đồ','Tu luyện','Mục tiêu','Tài nguyên','Tàng Kinh Các','Thiên đạo'];
+let tab=0,day=new Date().toLocaleDateString('sv-SE');
+const css=document.createElement('style');css.textContent='#lifeBtn{position:fixed;left:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:99998;padding:10px 14px;border-radius:20px;border:1px solid #c9a95c;background:#14241c;color:#f1e4bd}#life{position:fixed;inset:0;z-index:100000;overflow:auto;background:#101b16;color:#e8eee9;padding:calc(12px + env(safe-area-inset-top)) 12px 60px;font:15px sans-serif;display:none}#life>div{max-width:720px;margin:auto}#life nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#life button,#life input,#life textarea,#life .f{background:#1c3027;color:inherit;border:1px solid #5a7a62;border-radius:8px;padding:8px;font:inherit}#life .on{background:#c9a95c;color:#14241c}#life .c{border:1px solid #38513f;border-radius:12px;padding:10px;margin:8px 0}#life input[type=number]{width:110px}#life textarea{width:100%;box-sizing:border-box;min-height:90px}#life progress{width:100%}';
+document.head.append(css);
+const btn=document.createElement('button');btn.id='lifeBtn';btn.textContent='🗺️ Life Style 2027';
+const box=document.createElement('div');box.id='life';document.body.append(btn,box);
+btn.onclick=()=>{box.style.display='block';draw()};
+const inp=(k,v,t='number')=>`<input type="${t}" step="any" data-k="${k}" value="${$(v)}">`;
+const pct=i=>{const r=L.kr[i]||{};if([r.a,r.b,r.c].some(x=>x===''||x==null)||+r.a===+r.b)return null;return Math.max(0,Math.min(100,Math.round((r.c-r.a)/(r.b-r.a)*100)))};
+const bar=p=>p==null?'<small>Chưa đặt chỉ tiêu</small>':`<progress max="100" value="${p}"></progress> ${p}%`;
+const money=n=>Number(n||0).toLocaleString('vi-VN')+' đ';
+function view(){const P=L.plan;
+if(tab==4)return '<div class="c">'+((state.books||[]).map(b=>'📖 '+$(b.title||b.name||b.ten)).join('<br>')||'Chưa có sách.')+'</div><p>Thêm sách ở Tàng Kinh Các của trang chính.</p>';
+if(tab==5){const m=day.slice(0,7);return `<div class="c">Nhật ký ngày ${$(day)}<textarea data-k="notes.${day}">${$(L.notes[day])}</textarea></div><div class="c">Tổng kết tháng ${m}<textarea data-k="notes.${m}">${$(L.notes[m])}</textarea></div>`}
+if(!P)return '<div class="c">Bấm <b>Nhập kế hoạch</b> và chọn file ke-hoach-2027.json.</div>';
+if(tab==0){const t=L.ticks[day]||{};return `<div class="c">Hôm nay đã làm ${Object.values(t).filter(Boolean).length}/${P.habits.length} thói quen<br>Tháng này: ${$(P.themes[+day.slice(5,7)-1]||'chưa đặt chủ đề')}</div>`+P.goals.map((g,i)=>`<div class="c">${i+1}. ${$(g.o)}<br>${bar(pct(i))}</div>`).join('')}
+if(tab==1){const t=L.ticks[day]||{},h=L.hours[day]||{};return '<div class="c">'+P.habits.map((n,i)=>`<label style="display:block;padding:6px"><input type="checkbox" data-k="ticks.${day}.${i}" ${t[i]?'checked':''}> ${$(n)}</label>`).join('')+'</div><div class="c">Giờ đầu tư'+P.groups.map((n,i)=>`<p>${$(n)} ${inp(`hours.${day}.${i}`,h[i])}</p>`).join('')+'</div>'}
+if(tab==2)return P.goals.map((g,i)=>{const r=L.kr[i]||{};return `<div class="c"><b>${$(g.o)}</b><br><small>${$(g.why.join(' · '))}</small><p>Chỉ tiêu ${inp(`kr.${i}.n`,r.n,'text')}</p>Xuất phát ${inp(`kr.${i}.a`,r.a)} Đích ${inp(`kr.${i}.b`,r.b)} Hiện tại ${inp(`kr.${i}.c`,r.c)}<br>${bar(pct(i))}</div>`}).join('');
+const m=+day.slice(5,7)-1,f=L.fin[day.slice(0,7)]||{};return `<div class="c">Tháng ${m+1}/${day.slice(0,4)}</div>`+[['thu','Thu nhập'],['chi','Chi tiêu'],['tk','Tiết kiệm'],['no','Trả nợ']].map(([k,n])=>`<div class="c">${n}<br>Kế hoạch: ${money(P.budget[k][m])}<br>Thực tế: ${inp(`fin.${day.slice(0,7)}.${k}`,f[k])}</div>`).join('')}
+function draw(){box.innerHTML=`<div><button data-a="x">← Về game</button> <label class="f">Nhập kế hoạch<input type="file" accept=".json" hidden></label> <input type="date" data-a="d" value="${day}"><nav>${TABS.map((n,i)=>`<button data-t="${i}" class="${i==tab?'on':''}">${n}</button>`).join('')}</nav>${view()}</div>`}
+box.onclick=e=>{const d=e.target.dataset;if(d.a=='x')box.style.display='none';if(d.t){tab=+d.t;draw()}};
+box.onchange=e=>{const el=e.target;
+if(el.type=='file'){el.files[0].text().then(t=>{const p=JSON.parse(t);if(!p.goals||!p.budget)throw 0;L.plan=p;save();draw()}).catch(()=>alert('File kế hoạch không đọc được.'));return}
+if(el.dataset.a=='d'){day=el.value||day;draw();return}
+if(!el.dataset.k)return;const k=el.dataset.k.split('.');let o=L;while(k.length>1)o=o[k.shift()]??=({});o[k[0]]=el.type=='checkbox'?el.checked:el.value;save();if(el.type!='textarea')draw()};
+})();</script>
 </body></html>
